@@ -634,7 +634,7 @@ table Presupuesto_OPEX
 				            {"Presupuesto 2026",       "Plan Estratégico", 5621},
 				            {"Estimación cierre 2026", "Beca Materiales",  1096},
 				            {"Estimación cierre 2026", "Plan Estratégico", 2735},
-				            {"Presupuesto 2027",       "Beca Materiales",  4500},
+				            {"Presupuesto 2027",       "Beca Materiales",  3800},  // 17-dic-2026: antes 4.500 (libro 15-12-2026)
 				            {"Presupuesto 2027",       "Plan Estratégico", 6000}
 				        }
 				    ),

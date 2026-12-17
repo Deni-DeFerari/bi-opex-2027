@@ -29,3 +29,10 @@ Antes de las provisiones centrales (Beca Materiales y Plan Estratégico), que si
 - Ejecución 2025 y Presupuesto 2026 no cambian.
 - Estimación cierre 2026 y Presupuesto 2027 ya no cuadran con la presentación «Primera discusión» (v.5), que es contra la que compara la página de conciliación, hasta que llegue la presentación nueva.
 - Las provisiones centrales (Beca Materiales 4.500 y Plan Estratégico 6.000 en 2027) siguen a mano en la consulta.
+
+## Provisiones centrales (17-12-2026)
+
+- Beca Materiales 2027 pasa de 4.500 a **3.800 MM$** (consulta Presupuesto_OPEX, tabla ProvisionesCentrales). Plan Estratégico 2027 sigue en 6.000.
+- Con el libro nuevo, el Resultado Operacional 2027 del IP queda en unos 28.867 MM$ (38.667,2 − 3.800 − 6.000); la lámina 6 anterior decía 31.202.
+- Pendiente: cargar en Directorio_Agrupacion la lámina 6 de la presentación nueva (hoy compara contra la «Primera discusión»).
+- Respaldo previo: _respaldo_antes_libro_15dic/Presupuesto_OPEX.tmdl
