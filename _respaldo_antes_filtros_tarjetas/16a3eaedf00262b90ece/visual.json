@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "16a3eaedf00262b90ece",
+  "position": {
+    "x": 200,
+    "y": 196,
+    "z": 5000,
+    "height": 120,
+    "width": 334,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Tarjeta Resultado 2027"
+                }
+              },
+              "queryRef": "_Medidas.Tarjeta Resultado 2027",
+              "nativeQueryRef": "Tarjeta Resultado 2027",
+              "displayName": "Resultado Operacional IP · Presupuesto 2027 MM$"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

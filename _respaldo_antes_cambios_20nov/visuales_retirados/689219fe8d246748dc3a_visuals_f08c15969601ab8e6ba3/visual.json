@@ -1,0 +1,155 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "f08c15969601ab8e6ba3",
+  "position": {
+    "x": 200,
+    "y": 328,
+    "z": 12000,
+    "height": 360,
+    "width": 844,
+    "tabOrder": 12000
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Presupuesto_OPEX"
+                    }
+                  },
+                  "Property": "Vicerrectoria_Direccion"
+                }
+              },
+              "queryRef": "Presupuesto_OPEX.Vicerrectoria_Direccion",
+              "nativeQueryRef": "Vicerrectoria_Direccion",
+              "displayName": "Vicerrectoría / Dirección",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Presupuesto_OPEX"
+                    }
+                  },
+                  "Property": "Unidad_Presentacion"
+                }
+              },
+              "queryRef": "Presupuesto_OPEX.Unidad_Presentacion",
+              "nativeQueryRef": "Unidad_Presentacion",
+              "displayName": "Unidad",
+              "active": false
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Presupuesto 2026"
+                }
+              },
+              "queryRef": "_Medidas.Presupuesto 2026",
+              "nativeQueryRef": "Presupuesto 2026",
+              "displayName": "Presupuesto 2026"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Presupuesto 2027"
+                }
+              },
+              "queryRef": "_Medidas.Presupuesto 2027",
+              "nativeQueryRef": "Presupuesto 2027",
+              "displayName": "Presupuesto 2027 MM$"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Var. Ppto 2026"
+                }
+              },
+              "queryRef": "_Medidas.Var. Ppto 2026",
+              "nativeQueryRef": "Var. Ppto 2026",
+              "displayName": "Var. Ppto 2026"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Margen Presupuesto 2027"
+                }
+              },
+              "queryRef": "_Medidas.Margen Presupuesto 2027",
+              "nativeQueryRef": "Margen Presupuesto 2027",
+              "displayName": "Margen 2027"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "rowHeaders": [
+        {
+          "properties": {
+            "showExpandCollapseButtons": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Título Unidades"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

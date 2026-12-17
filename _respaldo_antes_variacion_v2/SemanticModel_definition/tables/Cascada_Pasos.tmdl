@@ -1,0 +1,78 @@
+/// Pasos de las cascadas de la página Variación por unidad: la barra inicial Estimación cierre 2026 de cada grupo y un paso por unidad. Se calcula desde Presupuesto_OPEX.
+table Cascada_Pasos
+	lineageTag: f7169c9e-070b-47f0-aae5-84a9c90d9751
+
+	column Clave_Paso
+		dataType: string
+		isHidden
+		lineageTag: c794785b-0896-42c6-b2dd-fe6431f67c95
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Clave_Paso]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Grupo_Cascada
+		dataType: string
+		lineageTag: 47ee774a-2bb9-4739-897e-9a51b8122d58
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Grupo_Cascada]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Paso
+		dataType: string
+		lineageTag: 0e99491b-5ee7-4f06-b1e2-02b9841a780e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Paso]
+		sortByColumn: Orden_Paso
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden_Paso
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 011f8485-2969-468f-b06f-2fe8d06c767b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden_Paso]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Es_Inicio
+		dataType: boolean
+		isHidden
+		lineageTag: 3efdd81f-7e15-46fe-9a7e-4a0085833b54
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Es_Inicio]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Cascada_Pasos = calculated
+		mode: import
+		source =
+				VAR Inicio =
+				    DATATABLE (
+				        "Clave_Paso", STRING, "Grupo_Cascada", STRING, "Paso", STRING, "Orden_Paso", INTEGER, "Es_Inicio", BOOLEAN,
+				        {
+				            { "Core|Estimación cierre 2026", "Core", "Estimación cierre 2026", 0, TRUE },
+				            { "No core|Estimación cierre 2026", "No core", "Estimación cierre 2026", 0, TRUE }
+				        }
+				    )
+				VAR Pasos =
+				    DISTINCT (
+				        SELECTCOLUMNS (
+				            FILTER ( Presupuesto_OPEX, NOT ISBLANK ( Presupuesto_OPEX[Clave_Paso_Cascada] ) ),
+				            "Clave_Paso", Presupuesto_OPEX[Clave_Paso_Cascada],
+				            "Grupo_Cascada", Presupuesto_OPEX[Grupo_Cascada],
+				            "Paso", Presupuesto_OPEX[Paso_Cascada],
+				            "Orden_Paso", Presupuesto_OPEX[Orden_Paso_Cascada],
+				            "Es_Inicio", FALSE ()
+				        )
+				    )
+				RETURN UNION ( Inicio, Pasos )
+

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "f05b54a532eaf6736cb8",
+  "position": {
+    "x": 1532,
+    "y": 198,
+    "z": 9000,
+    "height": 120,
+    "width": 372,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Tarjeta Variación Total"
+                }
+              },
+              "queryRef": "_Medidas.Tarjeta Variación Total",
+              "nativeQueryRef": "Tarjeta Variación Total",
+              "displayName": "Variación total vs Cierre 2026"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,133 @@
+/// Eje de la cascada Cierre 2026 → Ppto 2027 de la página Variación por unidad: barra inicial, un paso por unidad (con su detalle por unidad, grupo de cuenta y cuenta) y barra final. Tabla desconectada: las medidas la leen con TREATAS.
+table Cascada_Pasos
+	lineageTag: f7169c9e-070b-47f0-aae5-84a9c90d9751
+
+	/// Inicio, Paso o Fin.
+	column Tipo
+		dataType: string
+		isHidden
+		lineageTag: 732ae391-d6e4-4522-9592-9dcc739f8153
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Tipo]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Paso
+		dataType: string
+		sortByColumn: Orden_Paso
+		lineageTag: 4d079ea2-9c8c-4a39-8341-2a91a17d20f4
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Paso]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Detalle
+		dataType: string
+		lineageTag: 79116cbb-7786-4ffa-99c3-3271a1e39e57
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Detalle]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Grupo
+		dataType: string
+		lineageTag: ea93fc89-d543-4f24-8f2a-1df3815e8a89
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Grupo]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cuenta
+		dataType: string
+		lineageTag: e4ca83da-4d06-47cc-b164-b43e779a7162
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Cuenta]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Clave_Cuenta
+		dataType: string
+		isHidden
+		lineageTag: e596a687-c21a-4426-abf9-abdf0ffed8db
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Clave_Cuenta]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden_Paso
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e4d171c2-0113-426c-ae10-6fb1e3289eae
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden_Paso]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Clave_Orden
+		dataType: string
+		isHidden
+		lineageTag: 7e35cf9c-6f65-4cc1-a51a-8fe254e48f7f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Clave_Orden]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden_Hoja
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9f7b2eae-0518-486a-9141-1c6bdf4421f0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden_Hoja]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Cascada_Pasos = calculated
+		mode: import
+		source = ```
+				VAR Hojas0 =
+				    DISTINCT (
+				        SELECTCOLUMNS (
+				            FILTER ( Presupuesto_OPEX,
+				                NOT ISBLANK ( Presupuesto_OPEX[Paso_Cascada] )
+				                    && Presupuesto_OPEX[Escenario] IN { "Estimación cierre 2026", "Presupuesto 2027" } ),
+				            "Tipo", "Paso",
+				            "Paso", Presupuesto_OPEX[Paso_Cascada],
+				            "Detalle", Presupuesto_OPEX[Detalle_Cascada],
+				            "Grupo", RELATED ( Mapa_Cuenta_Directorio[Grupo_Directorio] ),
+				            "Cuenta", RELATED ( Mapa_Cuenta_Directorio[Grupo_Cuenta] ),
+				            "Clave_Cuenta", Presupuesto_OPEX[Clave_Cuenta],
+				            "Orden_Paso", Presupuesto_OPEX[Orden_Paso_Cascada]
+				        )
+				    )
+				VAR Hojas =
+				    ADDCOLUMNS ( Hojas0, "Clave_Orden", FORMAT ( [Orden_Paso], "000" ) & "|" & [Detalle] & "|" & [Grupo] & "|" & [Cuenta] )
+				VAR Ordenadas =
+				    ADDCOLUMNS ( Hojas, "Orden_Hoja", VAR K = [Clave_Orden] RETURN COUNTROWS ( FILTER ( Hojas, [Clave_Orden] < K ) ) + 1 )
+				VAR Extremos =
+				    DATATABLE (
+				        "Tipo", STRING, "Paso", STRING, "Detalle", STRING, "Grupo", STRING, "Cuenta", STRING, "Clave_Cuenta", STRING,
+				        "Orden_Paso", INTEGER, "Clave_Orden", STRING, "Orden_Hoja", INTEGER,
+				        {
+				            { "Inicio", "Cierre 2026", "Cierre 2026", "Cierre 2026", "Cierre 2026", "", 0, "", 0 },
+				            { "Fin", "Ppto 2027", "Ppto 2027", "Ppto 2027", "Ppto 2027", "", 999, "", 999999 }
+				        }
+				    )
+				RETURN
+				    UNION (
+				        Extremos,
+				        SELECTCOLUMNS ( Ordenadas, "Tipo", [Tipo], "Paso", [Paso], "Detalle", [Detalle], "Grupo", [Grupo], "Cuenta", [Cuenta],
+				            "Clave_Cuenta", [Clave_Cuenta], "Orden_Paso", [Orden_Paso], "Clave_Orden", [Clave_Orden], "Orden_Hoja", [Orden_Hoja] )
+				    )
+				```
+

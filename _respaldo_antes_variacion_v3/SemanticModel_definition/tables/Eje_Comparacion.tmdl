@@ -1,0 +1,116 @@
+/// Eje de la cascada comparativa: el nombre de cada unidad (para las barras A y B) y las agrupaciones con su grupo de cuenta y cuenta. Tabla desconectada.
+table Eje_Comparacion
+	lineageTag: 2848943a-2e11-48c2-b594-f1b96daa4dad
+
+	/// Nombre (unidad A o B) o Paso.
+	column Tipo
+		dataType: string
+		isHidden
+		lineageTag: eefb5702-b471-4d6a-b68b-3630b30a8f00
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Tipo]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Agrupacion
+		dataType: string
+		sortByColumn: Orden_Agr
+		lineageTag: bf573555-c61b-4d9c-9580-f81c47b022d4
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Agrupacion]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Grupo
+		dataType: string
+		lineageTag: 48828c18-dca4-4bea-9978-b345e7cc9c28
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Grupo]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cuenta
+		dataType: string
+		lineageTag: 8f295aaf-d409-4284-8b3f-f88bb9f585f4
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Cuenta]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Clave_Cuenta
+		dataType: string
+		isHidden
+		lineageTag: 09874302-4d1b-4ba7-8234-38d88683416f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Clave_Cuenta]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden_Agr
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 18e02d55-2724-4d8e-ab84-80607ba75073
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden_Agr]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Clave_Orden
+		dataType: string
+		isHidden
+		lineageTag: b16ed422-21bc-4db8-91bb-6c03b1a7f759
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Clave_Orden]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden_Hoja
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b4fee3a3-104c-4f22-8ab1-c00f7aedc027
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden_Hoja]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Eje_Comparacion = calculated
+		mode: import
+		source = ```
+				VAR Nombres =
+				    DISTINCT (
+				        UNION (
+				            SELECTCOLUMNS ( Comparacion_A, "N", Comparacion_A[Vicerrectoria_Direccion] ),
+				            SELECTCOLUMNS ( Comparacion_A, "N", Comparacion_A[Unidad] )
+				        )
+				    )
+				VAR FilasNombre =
+				    SELECTCOLUMNS ( Nombres, "Tipo", "Nombre", "Agrupacion", [N], "Grupo", [N], "Cuenta", [N], "Clave_Cuenta", "",
+				        "Orden_Agr", 0, "Clave_Orden", "", "Orden_Hoja", 0 )
+				VAR Hojas =
+				    SELECTCOLUMNS ( Mapa_Cuenta_Directorio,
+				        "Tipo", "Paso",
+				        "Agrupacion", Mapa_Cuenta_Directorio[Agrupacion_Directorio],
+				        "Grupo", Mapa_Cuenta_Directorio[Grupo_Directorio],
+				        "Cuenta", Mapa_Cuenta_Directorio[Grupo_Cuenta],
+				        "Clave_Cuenta", Mapa_Cuenta_Directorio[Clave_Cuenta],
+				        "Orden_Agr", INT ( VALUE ( LEFT ( Mapa_Cuenta_Directorio[Agrupacion], 1 ) ) ),
+				        "Clave_Orden", Mapa_Cuenta_Directorio[Agrupacion] & "|" & FORMAT ( Mapa_Cuenta_Directorio[Orden_Directorio], "00" ) & "|" & Mapa_Cuenta_Directorio[Grupo_Directorio] & "|" & Mapa_Cuenta_Directorio[Grupo_Cuenta]
+				    )
+				VAR Ordenadas =
+				    ADDCOLUMNS ( Hojas, "Orden_Hoja", VAR K = [Clave_Orden] RETURN COUNTROWS ( FILTER ( Hojas, [Clave_Orden] < K ) ) + 1 )
+				RETURN
+				    UNION ( FilasNombre,
+				        SELECTCOLUMNS ( Ordenadas, "Tipo", [Tipo], "Agrupacion", [Agrupacion], "Grupo", [Grupo], "Cuenta", [Cuenta],
+				            "Clave_Cuenta", [Clave_Cuenta], "Orden_Agr", [Orden_Agr], "Clave_Orden", [Clave_Orden], "Orden_Hoja", [Orden_Hoja] ) )
+				```
+

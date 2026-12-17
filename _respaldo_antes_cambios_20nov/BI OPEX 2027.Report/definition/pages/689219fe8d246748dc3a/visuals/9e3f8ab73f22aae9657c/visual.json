@@ -1,0 +1,185 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "9e3f8ab73f22aae9657c",
+  "position": {
+    "x": 200,
+    "y": 700,
+    "z": 14000,
+    "height": 360,
+    "width": 1704,
+    "tabOrder": 14000
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Mapa_Cuenta_Directorio"
+                    }
+                  },
+                  "Property": "Agrupacion_Directorio"
+                }
+              },
+              "queryRef": "Mapa_Cuenta_Directorio.Agrupacion_Directorio",
+              "nativeQueryRef": "Agrupacion_Directorio",
+              "displayName": "Agrupación",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Presupuesto_OPEX"
+                    }
+                  },
+                  "Property": "Tipo_Costo"
+                }
+              },
+              "queryRef": "Presupuesto_OPEX.Tipo_Costo",
+              "nativeQueryRef": "Tipo_Costo",
+              "displayName": "Tipo",
+              "active": false
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Ejecución 2025 Lámina"
+                }
+              },
+              "queryRef": "_Medidas.Ejecución 2025 Lámina",
+              "nativeQueryRef": "Ejecución 2025 Lámina",
+              "displayName": "Ejecución 2025"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Presupuesto 2026 Lámina"
+                }
+              },
+              "queryRef": "_Medidas.Presupuesto 2026 Lámina",
+              "nativeQueryRef": "Presupuesto 2026 Lámina",
+              "displayName": "Presupuesto 2026"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Estimación Cierre 2026 Lámina"
+                }
+              },
+              "queryRef": "_Medidas.Estimación Cierre 2026 Lámina",
+              "nativeQueryRef": "Estimación Cierre 2026 Lámina",
+              "displayName": "Estimación cierre 2026"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Presupuesto 2027 Lámina"
+                }
+              },
+              "queryRef": "_Medidas.Presupuesto 2027 Lámina",
+              "nativeQueryRef": "Presupuesto 2027 Lámina",
+              "displayName": "Presupuesto 2027 MM$"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Var. Ppto 2026 Lámina"
+                }
+              },
+              "queryRef": "_Medidas.Var. Ppto 2026 Lámina",
+              "nativeQueryRef": "Var. Ppto 2026 Lámina",
+              "displayName": "Var. Ppto 2026"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Var. Cierre 2026 Lámina"
+                }
+              },
+              "queryRef": "_Medidas.Var. Cierre 2026 Lámina",
+              "nativeQueryRef": "Var. Cierre 2026 Lámina",
+              "displayName": "Var. Cierre 2026"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "rowHeaders": [
+        {
+          "properties": {
+            "showExpandCollapseButtons": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Título Lámina Selección"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

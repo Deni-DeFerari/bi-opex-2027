@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "a48c508719639e23c5d0",
+  "position": {
+    "x": 1532,
+    "y": 630,
+    "z": 9000,
+    "height": 120,
+    "width": 372,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Tarjeta Diferencia A B"
+                }
+              },
+              "queryRef": "_Medidas.Tarjeta Diferencia A B",
+              "nativeQueryRef": "Tarjeta Diferencia A B",
+              "displayName": "Diferencia entre variaciones (B − A)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
