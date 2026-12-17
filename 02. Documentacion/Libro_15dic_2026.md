@@ -36,3 +36,4 @@ Antes de las provisiones centrales (Beca Materiales y Plan Estratégico), que si
 - Con el libro nuevo, el Resultado Operacional 2027 del IP queda en unos 28.867 MM$ (38.667,2 − 3.800 − 6.000); la lámina 6 anterior decía 31.202.
 - Pendiente: cargar en Directorio_Agrupacion la lámina 6 de la presentación nueva (hoy compara contra la «Primera discusión»).
 - Respaldo previo: _respaldo_antes_libro_15dic/Presupuesto_OPEX.tmdl
+- Factor IPC: el libro nuevo trae el factor como fracción (0,05) en 5.516 filas de 2027 y como porcentaje (4,3) en 25; la consulta lo normaliza. La guardia del IPC ahora solo detiene la carga con más de 10 filas descuadradas: las 3 del libro (VREG_PS 06 - Arriendos +224.100 $, VREG_PS 11 - Otros Gastos Generales −24.000 $, DIST_PAST 06 - Arriendos +12 $) quedan en la página de control. El BI usa MONTO + IPC.

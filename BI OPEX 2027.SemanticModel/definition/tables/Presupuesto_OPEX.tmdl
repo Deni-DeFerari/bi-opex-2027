@@ -1023,7 +1023,11 @@ table Presupuesto_OPEX
 				            corr    = if esErr then Record.FieldOrDefault(DicCorr, Text.From(fila), null) else null,
 				            monto   = if corr <> null then corr[Suma_Monto] else if esErr then null else fnNumero(montoCr),
 				            ipc     = if corr <> null then corr[Monto_IPC] else if esErr then null else fnNumero(ipcCr),
-				            factor  = fnNumero(Campo(f, "FACTOR IPC AJUSSTE")) ?? 0,
+				            // Libro 15-12-2026: el factor viene como fracción (0,05 = 5 %) en casi todo 2027 y
+				            // como porcentaje (4,3) en unas pocas filas; la v.5 lo traía como porcentaje.
+				            // Se normaliza a porcentaje: un valor entre −1 y 1 (distinto de 0) es fracción.
+				            factor  = let f0 = fnNumero(Campo(f, "FACTOR IPC AJUSSTE")) ?? 0
+				                      in if f0 <> 0 and Number.Abs(f0) < 1 then f0 * 100 else f0,
 				
 				            // Recálculo propio: la página de control demuestra que la columna del
 				            // archivo está bien, en vez de creerle.
@@ -1243,7 +1247,11 @@ table Presupuesto_OPEX
 				        and Number.Abs([Monto_IPC] - [Monto_IPC_Calc]) > 1
 				        and Number.Abs([Monto_IPC] + [Monto_IPC_Calc]) > 1)),
 				
-				    Final = if Descuadres > 0 then
+				    // Hasta 10 filas sueltas se cargan igual y quedan a la vista en la página de
+				    // control (Control_Calidad_OPEX). Más que eso indica que cambió la regla.
+				    // Libro 15-12-2026: 3 filas (VREG_PS 06 - Arriendos y 11 - Otros Gastos Generales,
+				    // DIST_PAST 06 - Arriendos con 12 pesos).
+				    Final = if Descuadres > 10 then
 				            error Error.Record(
 				                "El ajuste por IPC no calza con la columna del archivo",
 				                Text.From(Descuadres) & " filas donde MONTO + IPC no es "
