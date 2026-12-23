@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "f87dd4dccccf5518ac66",
+  "position": {
+    "x": 1056,
+    "y": 930,
+    "z": 4002,
+    "height": 118,
+    "width": 420,
+    "tabOrder": 4002
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Tarjeta Variación Resultado"
+                }
+              },
+              "queryRef": "_Medidas.Tarjeta Variación Resultado",
+              "nativeQueryRef": "Tarjeta Variación Resultado",
+              "displayName": "Variación del resultado MM$"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,30 @@
+/// Selector «Abrir ingresos por» de la página Ingresos y egresos. Sin selección, Cuenta.
+table Abrir_Ingresos
+	lineageTag: 6860d7ab-5eb8-5f59-803f-5bd41d6ac381
+
+	column Vista
+		dataType: string
+		lineageTag: d7770523-c839-5f91-a6bb-6a5dc5b74951
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Vista]
+		sortByColumn: Orden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9f49b94f-a630-5289-b577-7cfc0027a1cf
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Abrir_Ingresos = calculated
+		mode: import
+		source =
+				DATATABLE ( "Vista", STRING, "Orden", INTEGER, { { "Cuenta", 1 }, { "Unidad", 2 }, { "Variables", 3 }, { "Arancel teórico", 4 } } )
+

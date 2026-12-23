@@ -27,14 +27,15 @@ La subcarpeta `modelo 1` (primera versión) no se incluye: está solo en la nube
 
 | # | Página | Contenido |
 |---|---|---|
-| 1 | Resultado consolidado | Instituto Profesional, Liceo, Fundación y P&S por separado (láminas 5 y 6 · Liceo 3 · Fundación 12 · P&S 14) |
-| 2 | Resultado IP por unidad y cuenta | Vicerrectoría, unidad, grupo de cuenta y cuenta (láminas 6 a 18) |
-| 3 | Margen por unidad y sede | Vicerrectorías, direcciones y escuelas, y sedes, con la lámina de la selección (láminas 20 a 40 y 42 a 60) |
-| 4 | Variación por unidad | Dos gráficos de cascada con la variación por unidad |
-| 5 | Liceo, Fundación y P&S | Detalle por cuenta |
-| 6 | Detalle de partidas | Drill-through a nivel de línea |
-| 7 | Conciliación y control | Cuadratura con la lámina 6 y control de calidad |
-| 8 | Diagnóstico Python | Visuales Python de prueba para las cascadas (página de apoyo, oculta para los lectores) |
+| 1 | Ingresos y egresos | Primera vista: cascadas de ingresos y egresos con el formato de la presentación. Selectores de base (Cierre o Ppto 2026) y de apertura (cuenta, unidad, variables, arancel teórico) |
+| 2 | Resultado consolidado | Instituto Profesional, Liceo, Fundación y P&S por separado (láminas 5 y 6 · Liceo 3 · Fundación 12 · P&S 14) |
+| 3 | Resultado IP por unidad y cuenta | Vicerrectoría, unidad, grupo de cuenta y cuenta (láminas 6 a 18) |
+| 4 | Margen por unidad y sede | Vicerrectorías, direcciones y escuelas, y sedes, con la lámina de la selección (láminas 20 a 40 y 42 a 60) |
+| 5 | Variación por unidad | Dos gráficos de cascada con la variación por unidad |
+| 6 | Liceo, Fundación y P&S | Detalle por cuenta |
+| 7 | Detalle de partidas | Drill-through a nivel de línea |
+| 8 | Conciliación y control | Cuadratura con la lámina 6 y control de calidad |
+| 9 | Diagnóstico Python | Visuales Python de prueba para las cascadas (página de apoyo, oculta para los lectores) |
 
 ## Modelo y fuentes
 
@@ -45,6 +46,7 @@ La subcarpeta `modelo 1` (primera versión) no se incluye: está solo en la nube
 | `Lineas_Resultado`, `Directorio_Agrupacion`, `Mapa_Cuenta_Directorio` | Estructura de las láminas del directorio |
 | `Control_Calidad_OPEX`, `Diferencias_Directorio` | Cuadratura y diferencias con lo presentado |
 | `Dim_Escenario`, `Comparacion_A/B`, `Eje_Comparacion`, `Cascada_Pasos`, `Abrir_*`, `Tipo_Valor` | Tablas auxiliares de escenarios, comparaciones, cascadas y aperturas |
+| `Cascada_Eje`, `Base_Comparacion`, `Abrir_Ingresos`, `Abrir_Egresos` | Barras y selectores de la página Ingresos y egresos. `Cascada_Eje` guarda a mano las cifras de «Ingresos 2026 a 2027» (variables y arancel teórico), que no están en el libro |
 | `_Medidas` | Medidas DAX |
 
 Los criterios de negocio (Rectoría con #REF!, provisiones centrales, láminas de sede sin RFID, filas sin lámina, etc.) y las diferencias aceptadas con lo presentado están en `Entrega_v5.md`.

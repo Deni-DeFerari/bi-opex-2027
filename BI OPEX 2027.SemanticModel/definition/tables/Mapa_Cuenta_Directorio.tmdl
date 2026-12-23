@@ -79,6 +79,15 @@ table Mapa_Cuenta_Directorio
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Paso de la cascada de egresos por cuenta (página Ingresos y egresos).
+	column Paso_Egreso = SWITCH ( TRUE (), Mapa_Cuenta_Directorio[Agrupacion_Directorio] = "Costo Docente", IF ( Mapa_Cuenta_Directorio[Grupo_Directorio] = "01 - Sueldos", "Sueldos docentes", "Otros costo docente" ), Mapa_Cuenta_Directorio[Agrupacion_Directorio] = "Costo Planta", IF ( Mapa_Cuenta_Directorio[Grupo_Directorio] = "01 - Sueldos", "Sueldos planta", "Otros costo planta" ), Mapa_Cuenta_Directorio[Agrupacion_Directorio] = "Gastos Generales", SWITCH ( Mapa_Cuenta_Directorio[Grupo_Directorio], "04 - Gastos De Enseñanza", "Gastos de enseñanza", "01 - Servicios Profesionales", "Servicios profesionales", "10 - Publicidad Y Promoción", "Publicidad", "20 - Servicio Personal Externo", "Personal externo", "13 - Arriendos Inm. Fundación", "Arriendos Fundación", "Otros gastos generales" ), Mapa_Cuenta_Directorio[Agrupacion_Directorio] = "Beca Materiales", "Beca materiales", Mapa_Cuenta_Directorio[Agrupacion_Directorio] = "Plan Estratégico", "Plan estratégico" )
+		dataType: string
+		isHidden
+		lineageTag: edcd9099-12fc-59ba-89af-eb8450a79ea6
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
 	partition Mapa_Cuenta_Directorio = calculated
 		mode: import
 		source =

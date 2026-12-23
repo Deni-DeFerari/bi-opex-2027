@@ -1,0 +1,178 @@
+/// Eje de las cascadas de la página Ingresos y egresos. Tabla desconectada.
+table Cascada_Eje
+	lineageTag: b0ef43e0-ca00-54bc-a4fd-c8163a67bafe
+
+	column Lado
+		dataType: string
+		isHidden
+		lineageTag: 25d863fa-913d-5b14-b93f-269f3b2ad573
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Lado]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Vista
+		dataType: string
+		isHidden
+		lineageTag: ef6ff559-9dc4-5774-8207-e8cef7d09559
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Vista]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tipo
+		dataType: string
+		isHidden
+		lineageTag: ed9b33ae-d3e0-532d-a974-67377cdf8c92
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Tipo]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Clave
+		dataType: string
+		isHidden
+		lineageTag: 602f1565-0ffc-561e-8d4c-f2a0c61ce71b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Clave]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Etiqueta
+		dataType: string
+		lineageTag: e3639518-cddc-5788-b596-c9e948c3083f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Etiqueta]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f9624580-5bbd-585a-9a1c-38a7b5a97bb5
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Monto
+		dataType: double
+		isHidden
+		lineageTag: 907f47bf-f571-5fae-af01-218ef1e38b07
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Monto]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Cascada_Eje = calculated
+		mode: import
+		source =
+				// Una fila por barra posible: inicio (una por base de comparación), pasos por cuenta,
+				// pasos por unidad, «Otras unidades», subtotal y fin. Monto solo va en las cifras de la
+				// presentación (vistas Variables y Arancel teórico), que no están en el libro.
+				// Las medidas «Cas …» deciden cuáles se ven.
+				VAR Fijas =
+				    DATATABLE (
+				        "Lado", STRING, "Vista", STRING, "Tipo", STRING, "Clave", STRING, "Etiqueta", STRING, "Orden", INTEGER, "Monto", DOUBLE,
+				        {
+				            { "Ingreso", "", "Inicio", "Cierre 2026", "Cierre 2026", 0, BLANK () },
+				            { "Ingreso", "", "Inicio", "Ppto 2026", "Ppto 2026", 0, BLANK () },
+				            { "Ingreso", "", "Fin", "Ppto 2027", "Ppto 2027", 999, BLANK () },
+				            { "Ingreso", "Unidad", "Otras", "Otras unidades", "Otras unidades", 900, BLANK () },
+				            { "Egreso", "", "Inicio", "Cierre 2026", "Cierre 2026", 0, BLANK () },
+				            { "Egreso", "", "Inicio", "Ppto 2026", "Ppto 2026", 0, BLANK () },
+				            { "Egreso", "", "Fin", "Ppto 2027", "Ppto 2027", 999, BLANK () },
+				            { "Egreso", "Unidad", "Otras", "Otras unidades", "Otras unidades", 900, BLANK () },
+				            { "Ingreso", "Cuenta", "Paso", "Ingresos de Operación · 01 - Matrículas", "Matrículas", 1, BLANK () },
+				            { "Ingreso", "Cuenta", "Paso", "Ingresos de Operación · 02 - Cuotas", "Cuotas", 2, BLANK () },
+				            { "Ingreso", "Cuenta", "Paso", "Ingresos de Operación · 04 - Descuentos", "Descuentos", 3, BLANK () },
+				            { "Ingreso", "Cuenta", "Paso", "Ingresos de Operación · 07 - Déficit Gratuidad", "Déficit gratuidad", 4, BLANK () },
+				            { "Ingreso", "Cuenta", "Paso", "Ingresos de Operación · 17 - Prov. Est. Deudores Incob.", "Provisión incobrables", 5, BLANK () },
+				            { "Ingreso", "Cuenta", "Paso", "Ingresos de Operación · 09 - Intereses por Mora", "Intereses por mora", 6, BLANK () },
+				            { "Ingreso", "Cuenta", "Paso", "Ingresos de Operación · 10 - Otros Ingresos Operacionales", "Otros ingresos", 7, BLANK () },
+				            { "Egreso", "Agrupación", "Paso", "Costo Docente", "Costo docente", 1, BLANK () },
+				            { "Egreso", "Agrupación", "Paso", "Costo Planta", "Costo planta", 2, BLANK () },
+				            { "Egreso", "Agrupación", "Paso", "Gastos Generales", "Gastos generales", 3, BLANK () },
+				            { "Egreso", "Agrupación", "Paso", "Beca Materiales", "Beca materiales", 4, BLANK () },
+				            { "Egreso", "Agrupación", "Paso", "Plan Estratégico", "Plan estratégico", 5, BLANK () },
+				            { "Egreso", "Cuenta", "Paso", "Sueldos docentes", "Sueldos docentes", 1, BLANK () },
+				            { "Egreso", "Cuenta", "Paso", "Otros costo docente", "Otros costo docente", 2, BLANK () },
+				            { "Egreso", "Cuenta", "Paso", "Sueldos planta", "Sueldos planta", 3, BLANK () },
+				            { "Egreso", "Cuenta", "Paso", "Otros costo planta", "Otros costo planta", 4, BLANK () },
+				            { "Egreso", "Cuenta", "Paso", "Gastos de enseñanza", "Gastos de enseñanza", 5, BLANK () },
+				            { "Egreso", "Cuenta", "Paso", "Servicios profesionales", "Servicios profesionales", 6, BLANK () },
+				            { "Egreso", "Cuenta", "Paso", "Publicidad", "Publicidad", 7, BLANK () },
+				            { "Egreso", "Cuenta", "Paso", "Personal externo", "Personal externo", 8, BLANK () },
+				            { "Egreso", "Cuenta", "Paso", "Arriendos Fundación", "Arriendos Fundación", 9, BLANK () },
+				            { "Egreso", "Cuenta", "Paso", "Otros gastos generales", "Otros gastos generales", 10, BLANK () },
+				            { "Egreso", "Cuenta", "Paso", "Beca materiales", "Beca materiales", 11, BLANK () },
+				            { "Egreso", "Cuenta", "Paso", "Plan estratégico", "Plan estratégico", 12, BLANK () },
+				            { "Ingreso", "Variables", "Inicio", "Forecast 2026", "Forecast 2026", 0, 312762.71 },
+				            { "Ingreso", "Variables", "Paso", "+ Alumnos virtual", "+ Alumnos virtual", 1, 3237.99 },
+				            { "Ingreso", "Variables", "Paso", "- Alumnos presencial", "- Alumnos presencial", 2, -2048.56 },
+				            { "Ingreso", "Variables", "Paso", "Desertores 2do semestre", "Desertores 2do semestre", 3, -413.86 },
+				            { "Ingreso", "Variables", "Paso", "Reajuste IPC", "Reajuste IPC", 4, 13318.8 },
+				            { "Ingreso", "Variables", "Paso", "Brecha IPC Ministerio", "Brecha IPC Ministerio", 5, -4222.59 },
+				            { "Ingreso", "Variables", "Paso", "Brecha IPC estrategia precios", "Brecha IPC estrategia precios", 6, -1918.9 },
+				            { "Ingreso", "Variables", "Paso", "Estrategia precios nueva", "Estrategia precios nueva", 7, 1987.15 },
+				            { "Ingreso", "Variables", "Paso", "Descuentos nuevos online y presencial", "Descuentos nuevos online y presencial", 8, -975.09 },
+				            { "Ingreso", "Variables", "Fin", "Aranceles 2027", "Aranceles 2027", 9, 321727.64 },
+				            { "Ingreso", "Arancel teórico", "Inicio", "Aranceles teóricos", "Aranceles teóricos", 0, 379762.0 },
+				            { "Ingreso", "Arancel teórico", "Paso", "Brecha Gratuidad base", "Brecha Gratuidad base", 1, -38144.0 },
+				            { "Ingreso", "Arancel teórico", "Paso", "Brecha IPC Ministerio", "Brecha IPC Ministerio", 2, -4223.0 },
+				            { "Ingreso", "Arancel teórico", "Paso", "Brecha IPC precios", "Brecha IPC precios", 3, -1919.0 },
+				            { "Ingreso", "Arancel teórico", "Paso", "Otros desc. Gratuidad", "Otros desc. Gratuidad", 4, -12398.0 },
+				            { "Ingreso", "Arancel teórico", "Paso", "Becas internas e intereses", "Becas internas e intereses", 5, -5124.0 },
+				            { "Ingreso", "Arancel teórico", "Paso", "Otros ingresos desertores", "Otros ingresos desertores", 6, 3457.0 },
+				            { "Ingreso", "Arancel teórico", "Paso", "Intereses por mora", "Intereses por mora", 7, 316.0 },
+				            { "Ingreso", "Arancel teórico", "Subtotal", "Aranceles 2027", "Aranceles 2027", 8, 321728.0 },
+				            { "Ingreso", "Arancel teórico", "Paso", "Provisión incobrables", "Provisión incobrables", 9, -5266.0 },
+				            { "Ingreso", "Arancel teórico", "Paso", "Ingresos ed. continua", "Ingresos ed. continua", 10, 333.0 },
+				            { "Ingreso", "Arancel teórico", "Paso", "Otros ingresos servicios", "Otros ingresos servicios", 11, 949.0 },
+				            { "Ingreso", "Arancel teórico", "Fin", "Ppto 2027", "Ppto 2027", 12, 317743.0 }
+				        }
+				    )
+				VAR Unidades =
+				    DISTINCT (
+				        SELECTCOLUMNS (
+				            FILTER ( Presupuesto_OPEX, Presupuesto_OPEX[Sociedad] = "Instituto Profesional" ),
+				            "Clave", Presupuesto_OPEX[Vicerrectoria_Direccion]
+				        )
+				    )
+				VAR Lados = DATATABLE ( "Lado", STRING, { { "Ingreso" }, { "Egreso" } } )
+				VAR PorUnidad =
+				    SELECTCOLUMNS (
+				        CROSSJOIN ( Lados, Unidades ),
+				        "Lado", [Lado], "Vista", "Unidad", "Tipo", "Paso", "Clave", [Clave],
+				        "Etiqueta",
+				            SWITCH ( [Clave],
+				                "Vicerrectoría Académica", "VRA",
+				                "Vicerrectoría de Desarrollo Institucional y Estrategia", "VDIE",
+				                "Vicerrectoría de Vinculación con el Medio", "VVCM",
+				                "Dirección General de Operaciones y Experiencia Estudiantil", "DGOEE",
+				                "Dirección General de Transformación", "DGT",
+				                "Capellanía General", "Capellanía",
+				                "Dirección Jurídica", "Jurídica",
+				                "Secretaría General y Cumplimiento", "Secretaría General",
+				                "Campus Virtual (FOL)", "Campus Virtual",
+				                [Clave] ),
+				        "Orden", 0, "Monto", BLANK ()
+				    )
+				// Cada apertura agrega caracteres invisibles distintos a la etiqueta: así «Ppto 2027» o
+				// «Beca materiales», que existen en varias, son una sola fila en cada gráfico.
+				RETURN
+				    SELECTCOLUMNS (
+				        UNION ( Fijas, PorUnidad ),
+				        "Lado", [Lado], "Vista", [Vista], "Tipo", [Tipo], "Clave", [Clave],
+				        "Etiqueta", [Etiqueta] & REPT ( UNICHAR ( 8203 ), SWITCH ( [Vista], "Cuenta", 1, "Unidad", 2, "Variables", 3, "Arancel teórico", 4, "Agrupación", 5, 0 ) ),
+				        "Orden", [Orden], "Monto", [Monto]
+				    )
+

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "23631ff9f8575a3293e9",
+  "position": {
+    "x": 1484,
+    "y": 930,
+    "z": 4003,
+    "height": 118,
+    "width": 420,
+    "tabOrder": 4003
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Tarjeta Egreso por Ingreso"
+                }
+              },
+              "queryRef": "_Medidas.Tarjeta Egreso por Ingreso",
+              "nativeQueryRef": "Tarjeta Egreso por Ingreso",
+              "displayName": "Egreso adicional por cada peso adicional de ingreso"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

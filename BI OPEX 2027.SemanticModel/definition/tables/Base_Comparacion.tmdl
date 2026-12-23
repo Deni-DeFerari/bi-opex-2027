@@ -1,0 +1,41 @@
+/// Selector «Comparar con» de la página Ingresos y egresos. Sin selección, Cierre 2026.
+table Base_Comparacion
+	lineageTag: 947cb9eb-6e7d-518d-9cea-de681fc4bcc0
+
+	column Base
+		dataType: string
+		lineageTag: 3cfbee1a-341e-5229-b1b9-a471622686f7
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Base]
+		sortByColumn: Orden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Escenario
+		dataType: string
+		isHidden
+		lineageTag: 603590e4-c988-5108-81f9-41218c1e50f8
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Escenario]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 91b9020b-788e-5e21-b886-12e00b783c46
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Base_Comparacion = calculated
+		mode: import
+		source =
+				DATATABLE ( "Base", STRING, "Escenario", STRING, "Orden", INTEGER,
+				    { { "Cierre 2026", "Estimación cierre 2026", 1 }, { "Ppto 2026", "Presupuesto 2026", 2 } } )
+
