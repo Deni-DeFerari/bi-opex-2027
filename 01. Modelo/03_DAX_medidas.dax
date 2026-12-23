@@ -1,8 +1,7 @@
 // Copia de lectura. La fuente de verdad es la carpeta 'BI OPEX 2027.SemanticModel':
 // si se edita algo, se edita allá (archivo por archivo) o en Power BI Desktop.
 
-
-//═══ 1. Base ═══════════════════════════════════════════════════════════════
+//═══ 1. Base ═══════════════════════════════════════════════════════════════════════
 
 // MM$ con el signo de la presentación: ingresos +, egresos -.
 Monto MM =
@@ -42,8 +41,7 @@ Monto sin IPC $ =
 SUM ( Presupuesto_OPEX[Monto] )
 // formatString: #,0  ·  displayFolder: 1. Base
 
-
-//═══ 2. Escenarios ═════════════════════════════════════════════════════════
+//═══ 2. Escenarios ═════════════════════════════════════════════════════════════════
 
 Ejecución 2025 =
 CALCULATE ( [Monto MM], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Ejecución 2025" )
@@ -90,32 +88,32 @@ CALCULATE ( [Margen Operacional], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario
 
 // Sin total general: las entidades no se consolidan entre sí.
 Ejecución 2025 por Entidad =
-IF ( ISINSCOPE ( Presupuesto_OPEX[Entidad] ), [Ejecución 2025] )
+IF ( ISINSCOPE ( Presupuesto_OPEX[Sociedad] ), [Ejecución 2025] )
 // formatString: #,0;-#,0;0  ·  displayFolder: 2. Escenarios
 
 // Sin total general: las entidades no se consolidan entre sí.
 Presupuesto 2026 por Entidad =
-IF ( ISINSCOPE ( Presupuesto_OPEX[Entidad] ), [Presupuesto 2026] )
+IF ( ISINSCOPE ( Presupuesto_OPEX[Sociedad] ), [Presupuesto 2026] )
 // formatString: #,0;-#,0;0  ·  displayFolder: 2. Escenarios
 
 // Sin total general: las entidades no se consolidan entre sí.
 Estimación Cierre 2026 por Entidad =
-IF ( ISINSCOPE ( Presupuesto_OPEX[Entidad] ), [Estimación Cierre 2026] )
+IF ( ISINSCOPE ( Presupuesto_OPEX[Sociedad] ), [Estimación Cierre 2026] )
 // formatString: #,0;-#,0;0  ·  displayFolder: 2. Escenarios
 
 // Sin total general: las entidades no se consolidan entre sí.
 Presupuesto 2027 por Entidad =
-IF ( ISINSCOPE ( Presupuesto_OPEX[Entidad] ), [Presupuesto 2027] )
+IF ( ISINSCOPE ( Presupuesto_OPEX[Sociedad] ), [Presupuesto 2027] )
 // formatString: #,0;-#,0;0  ·  displayFolder: 2. Escenarios
 
 // Sin total general: las entidades no se consolidan entre sí.
 Var. Ppto 2026 por Entidad =
-IF ( ISINSCOPE ( Presupuesto_OPEX[Entidad] ), [Var. Ppto 2026] )
+IF ( ISINSCOPE ( Presupuesto_OPEX[Sociedad] ), [Var. Ppto 2026] )
 // formatString: 0.0 %;-0.0 %;0.0 %  ·  displayFolder: 2. Escenarios
 
 // Sin total general: las entidades no se consolidan entre sí.
 Var. Cierre 2026 por Entidad =
-IF ( ISINSCOPE ( Presupuesto_OPEX[Entidad] ), [Var. Cierre 2026] )
+IF ( ISINSCOPE ( Presupuesto_OPEX[Sociedad] ), [Var. Cierre 2026] )
 // formatString: 0.0 %;-0.0 %;0.0 %  ·  displayFolder: 2. Escenarios
 
 Ejecución 2025 Lámina =
@@ -160,8 +158,7 @@ VAR B = [Estimación Cierre 2026 Lámina]
 RETURN IF ( NOT ISBLANK ( B ) && B <> 0, DIVIDE ( [Presupuesto 2027 Lámina] - B, B ) )
 // formatString: 0.0 %;-0.0 %;0.0 %  ·  displayFolder: 2. Escenarios
 
-
-//═══ 3. Sedes ══════════════════════════════════════════════════════════════
+//═══ 3. Sedes ══════════════════════════════════════════════════════════════════════
 
 // Resultado operacional con costos directos, como la primera parte de las láminas de sede.
 Resultado Directo MM =
@@ -197,8 +194,7 @@ Resultado Tras Distribuidos 2027 =
 CALCULATE ( [Resultado Tras Distribuidos MM], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
 // formatString: #,0;-#,0;0  ·  displayFolder: 3. Sedes
 
-
-//═══ 4. Alcance ════════════════════════════════════════════════════════════
+//═══ 4. Alcance ════════════════════════════════════════════════════════════════════
 
 N Líneas =
 CALCULATE ( COUNTROWS ( Presupuesto_OPEX ), KEEPFILTERS ( Presupuesto_OPEX[Es_Linea_Libro] = TRUE () ) )
@@ -212,8 +208,7 @@ N Áreas Responsables =
 CALCULATE ( DISTINCTCOUNT ( Presupuesto_OPEX[Entrega] ), KEEPFILTERS ( Presupuesto_OPEX[Es_Linea_Libro] = TRUE () ) )
 // formatString: #,0  ·  displayFolder: 4. Alcance
 
-
-//═══ 5. Conciliación ═══════════════════════════════════════════════════════
+//═══ 5. Conciliación ═══════════════════════════════════════════════════════════════
 
 Es Vista Institucional =
 VAR E = [Egresos MM]
@@ -224,11 +219,11 @@ VAR Todo =
         REMOVEFILTERS ( Mapa_Cuenta_Directorio ),
         REMOVEFILTERS ( Maestro_CeCo ),
         VALUES ( Dim_Escenario[Escenario] ),
-        Presupuesto_OPEX[Entidad] = "Instituto Profesional"
+        Presupuesto_OPEX[Sociedad] = "Instituto Profesional"
     )
 RETURN
     // Solo el total del Instituto Profesional se compara con la lámina 6.
-    SELECTEDVALUE ( Presupuesto_OPEX[Entidad] ) = "Instituto Profesional"
+    SELECTEDVALUE ( Presupuesto_OPEX[Sociedad] ) = "Instituto Profesional"
         && NOT ISBLANK ( E ) && ABS ( E - Todo ) < 0.000001
 // displayFolder: 5. Conciliación
 
@@ -263,7 +258,7 @@ RETURN
         "Resultado Operacional", [Resultado Operacional MM],
         "Margen Operacional", [Margen Operacional]
     )
-// displayFolder: 5. Conciliación  ·  formato dinámico: IF ( SELECTEDVALUE ( Lineas_Resultado[Linea] ) = "Margen Operacional", "0.0 %", "#,0;-#,0;0" )
+// formatStringDefinition: IF ( SELECTEDVALUE ( Lineas_Resultado[Linea] ) = "Margen Operacional", "0.0 %", "#,0;-#,0;0" )  ·  displayFolder: 5. Conciliación
 
 Línea Directorio MM =
 IF (
@@ -273,15 +268,14 @@ IF (
         TREATAS ( VALUES ( Lineas_Resultado[Linea] ), Directorio_Agrupacion[Linea] )
     )
 )
-// displayFolder: 5. Conciliación  ·  formato dinámico: IF ( SELECTEDVALUE ( Lineas_Resultado[Linea] ) = "Margen Operacional", "0.0 %", "#,0;-#,0;0" )
+// formatStringDefinition: IF ( SELECTEDVALUE ( Lineas_Resultado[Linea] ) = "Margen Operacional", "0.0 %", "#,0;-#,0;0" )  ·  displayFolder: 5. Conciliación
 
 Línea Diferencia MM =
 VAR D = [Línea Directorio MM]
 RETURN IF ( NOT ISBLANK ( D ), [Línea BI MM] - D )
-// displayFolder: 5. Conciliación  ·  formato dinámico: IF ( SELECTEDVALUE ( Lineas_Resultado[Linea] ) = "Margen Operacional", "+0.0 %;-0.0 %;0.0 %", "+#,0.0;-#,0.0;0.0" )
+// formatStringDefinition: IF ( SELECTEDVALUE ( Lineas_Resultado[Linea] ) = "Margen Operacional", "+0.0 %;-0.0 %;0.0 %", "+#,0.0;-#,0.0;0.0" )  ·  displayFolder: 5. Conciliación
 
-
-//═══ 6. Calidad ════════════════════════════════════════════════════════════
+//═══ 6. Calidad ════════════════════════════════════════════════════════════════════
 
 N Chequeos OK =
 COUNTROWS ( FILTER ( Control_Calidad_OPEX, Control_Calidad_OPEX[Semaforo] = "OK" ) ) + 0
@@ -304,13 +298,17 @@ SWITCH (
 )
 // displayFolder: 6. Calidad
 
+// Nombre del libro del presupuesto que se cargó en la última actualización.
+Libro Cargado =
+CALCULATE ( MAX ( Presupuesto_OPEX[Archivo_Origen] ), REMOVEFILTERS (), Presupuesto_OPEX[Es_Linea_Libro] = TRUE () )
+// displayFolder: 6. Calidad
+
 Última Actualización =
 VAR f = MAX ( Control_Calidad_OPEX[Fecha_Refresh] )
 RETURN IF ( ISBLANK ( f ), "Sin datos", FORMAT ( f, "dd-MM-yyyy HH:mm" ) )
 // displayFolder: 6. Calidad
 
-
-//═══ 7. Tarjetas ═══════════════════════════════════════════════════════════
+//═══ 7. Tarjetas ═══════════════════════════════════════════════════════════════════
 
 Tarjeta Ingresos 2027 =
 VAR v = CALCULATE ( [Ingresos MM], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
@@ -387,12 +385,11 @@ VAR v = [N Áreas Responsables]
 RETURN IF ( ISBLANK ( v ), "0", SUBSTITUTE ( FORMAT ( v, "#,0", "en-US" ), ",", "." ) )
 // displayFolder: 7. Tarjetas
 
-
-//═══ 8. Títulos ════════════════════════════════════════════════════════════
+//═══ 8. Títulos ════════════════════════════════════════════════════════════════════
 
 // Lo que está filtrado, para que una captura se entienda sola.
 Texto Selección =
-IF ( ISFILTERED ( Presupuesto_OPEX[Entidad] ) && HASONEVALUE ( Presupuesto_OPEX[Entidad] ), " · " & SELECTEDVALUE ( Presupuesto_OPEX[Entidad] ), "" )
+IF ( ISFILTERED ( Presupuesto_OPEX[Sociedad] ) && HASONEVALUE ( Presupuesto_OPEX[Sociedad] ), " · " & SELECTEDVALUE ( Presupuesto_OPEX[Sociedad] ), "" )
     & IF ( ISFILTERED ( Presupuesto_OPEX[Vicerrectoria_Direccion] ) && HASONEVALUE ( Presupuesto_OPEX[Vicerrectoria_Direccion] ), " · " & SELECTEDVALUE ( Presupuesto_OPEX[Vicerrectoria_Direccion] ), "" )
     & IF ( ISFILTERED ( Presupuesto_OPEX[Unidad_Presentacion] ) && HASONEVALUE ( Presupuesto_OPEX[Unidad_Presentacion] ), " · " & SELECTEDVALUE ( Presupuesto_OPEX[Unidad_Presentacion] ), "" )
     & IF ( ISFILTERED ( Presupuesto_OPEX[Sede] ) && HASONEVALUE ( Presupuesto_OPEX[Sede] ), " · Sede " & SELECTEDVALUE ( Presupuesto_OPEX[Sede] ), "" )
@@ -405,31 +402,36 @@ IF ( ISFILTERED ( Presupuesto_OPEX[Entidad] ) && HASONEVALUE ( Presupuesto_OPEX[
 // displayFolder: 8. Títulos
 
 Título Consolidado =
-"Resultado operacional por entidad · láminas 5 y 6 · MM$" & [Texto Selección]
+"Resultado operacional por sociedad en MM$" & [Texto Selección]
 // displayFolder: 8. Títulos
 
 Título Margen por Entidad =
-"Margen operacional por entidad" & [Texto Selección]
+"Margen operacional por sociedad" & [Texto Selección]
 // displayFolder: 8. Títulos
 
 Título Resultado IP =
-"Resultado Instituto Profesional por vicerrectoría, unidad, grupo de cuenta y cuenta · MM$" & [Texto Selección]
+"Resultado Instituto Profesional por Dirección/Vicerrectoría y Escuela/Sede, Unidad, Grupo de cuenta y cuenta · MM$" & [Texto Selección]
 // displayFolder: 8. Títulos
 
 Título Unidades =
-"Margen operacional por vicerrectoría, dirección y escuela · láminas 20 a 40 · MM$" & [Texto Selección]
+"Margen operacional por vicerrectoría, dirección y escuela · MM$" & [Texto Selección]
 // displayFolder: 8. Títulos
 
 Título Sedes =
-"Margen operacional por sede · Presupuesto 2027 · láminas 42 a 60 · MM$" & [Texto Selección]
+"Margen operacional por sede · Presupuesto 2027 · MM$" & [Texto Selección]
 // displayFolder: 8. Títulos
 
 Título Lámina Selección =
-"Lámina de la selección · MM$" & [Texto Selección]
+"Egresos IP por agrupación · MM$" & [Texto Selección]
+// displayFolder: 8. Títulos
+
+// Título de la conciliación, con el libro cargado y la fecha de actualización.
+Título Conciliación =
+"Conciliación con la lámina 6 · MM$ · diferencia = BI − lámina · Libro: " & [Libro Cargado] & " · Actualizado: " & [Última Actualización]
 // displayFolder: 8. Títulos
 
 Título Liceo y Fundación =
-"Liceo Politécnico Andes, Fundación Duoc UC y P&S · MM$" & [Texto Selección]
+"Resumen y detalle por cuenta · MM$" & [Texto Selección]
 // displayFolder: 8. Títulos
 
 Título Detalle =
@@ -437,3 +439,232 @@ VAR Esc = IF ( HASONEVALUE ( Dim_Escenario[Escenario] ), VALUES ( Dim_Escenario[
 RETURN "Detalle de partidas presupuestarias · " & Esc & [Texto Selección] & " · " & SUBSTITUTE ( FORMAT ( [N Líneas], "#,0", "en-US" ), ",", "." ) & " líneas del libro"
 // displayFolder: 8. Títulos
 
+Título Cascada Temporal =
+SWITCH ( SELECTEDVALUE ( Tipo_Valor[Valor], "Resultado" ), "Ingreso", "Ingresos", "Egreso", "Egresos", "Resultado operacional" ) & " · Cierre 2026 → Ppto 2027 · MM$" & [Texto Selección]
+// displayFolder: 8. Títulos
+
+Título Cascada Comparación =
+"Diferencia de variación Cierre 2026 → Ppto 2027 · " & [C Nombre A] & " → " & [C Nombre B] & " (Total) · MM$"
+// displayFolder: 8. Títulos
+
+//═══ 9. Liceo y Fundación ══════════════════════════════════════════════════════════
+
+// Igual que [Ejecución 2025], sin la línea repetida "(Total de la agrupación)" de Fundación y P&S.
+Ejecución 2025 Detalle =
+IF ( ISINSCOPE ( Mapa_Cuenta_Directorio[Grupo_Cuenta] ) && SELECTEDVALUE ( Mapa_Cuenta_Directorio[Grupo_Cuenta] ) = "(Total de la agrupación)", BLANK (), [Ejecución 2025] )
+// formatString: #,0;-#,0;0  ·  displayFolder: 9. Liceo y Fundación
+
+// Igual que [Presupuesto 2026], sin la línea repetida "(Total de la agrupación)" de Fundación y P&S.
+Presupuesto 2026 Detalle =
+IF ( ISINSCOPE ( Mapa_Cuenta_Directorio[Grupo_Cuenta] ) && SELECTEDVALUE ( Mapa_Cuenta_Directorio[Grupo_Cuenta] ) = "(Total de la agrupación)", BLANK (), [Presupuesto 2026] )
+// formatString: #,0;-#,0;0  ·  displayFolder: 9. Liceo y Fundación
+
+// Igual que [Estimación Cierre 2026], sin la línea repetida "(Total de la agrupación)" de Fundación y P&S.
+Estimación Cierre 2026 Detalle =
+IF ( ISINSCOPE ( Mapa_Cuenta_Directorio[Grupo_Cuenta] ) && SELECTEDVALUE ( Mapa_Cuenta_Directorio[Grupo_Cuenta] ) = "(Total de la agrupación)", BLANK (), [Estimación Cierre 2026] )
+// formatString: #,0;-#,0;0  ·  displayFolder: 9. Liceo y Fundación
+
+// Igual que [Presupuesto 2027], sin la línea repetida "(Total de la agrupación)" de Fundación y P&S.
+Presupuesto 2027 Detalle =
+IF ( ISINSCOPE ( Mapa_Cuenta_Directorio[Grupo_Cuenta] ) && SELECTEDVALUE ( Mapa_Cuenta_Directorio[Grupo_Cuenta] ) = "(Total de la agrupación)", BLANK (), [Presupuesto 2027] )
+// formatString: #,0;-#,0;0  ·  displayFolder: 9. Liceo y Fundación
+
+// Igual que [Var. Ppto 2026], sin la línea repetida "(Total de la agrupación)" de Fundación y P&S.
+Var. Ppto 2026 Detalle =
+IF ( ISINSCOPE ( Mapa_Cuenta_Directorio[Grupo_Cuenta] ) && SELECTEDVALUE ( Mapa_Cuenta_Directorio[Grupo_Cuenta] ) = "(Total de la agrupación)", BLANK (), [Var. Ppto 2026] )
+// formatString: 0.0 %;-0.0 %;0.0 %  ·  displayFolder: 9. Liceo y Fundación
+
+// Igual que [Var. Cierre 2026], sin la línea repetida "(Total de la agrupación)" de Fundación y P&S.
+Var. Cierre 2026 Detalle =
+IF ( ISINSCOPE ( Mapa_Cuenta_Directorio[Grupo_Cuenta] ) && SELECTEDVALUE ( Mapa_Cuenta_Directorio[Grupo_Cuenta] ) = "(Total de la agrupación)", BLANK (), [Var. Cierre 2026] )
+// formatString: 0.0 %;-0.0 %;0.0 %  ·  displayFolder: 9. Liceo y Fundación
+
+Comentario Selección =
+VAR S = SELECTEDVALUE ( Presupuesto_OPEX[Sociedad] )
+RETURN IF ( NOT ISBLANK ( S ), MAXX ( FILTER ( Comentarios_Presentacion, Comentarios_Presentacion[Sociedad] = S ), Comentarios_Presentacion[Comentario] ) )
+// displayFolder: 9. Liceo y Fundación
+
+Cifra Selección =
+VAR S = SELECTEDVALUE ( Presupuesto_OPEX[Sociedad] )
+RETURN IF ( NOT ISBLANK ( S ), MAXX ( FILTER ( Comentarios_Presentacion, Comentarios_Presentacion[Sociedad] = S ), Comentarios_Presentacion[Cifra] ) )
+// displayFolder: 9. Liceo y Fundación
+
+//═══ 10. Variación por unidad ══════════════════════════════════════════════════════
+
+// Presupuesto 2027 menos Estimación cierre 2026, en MM$ con signo.
+Var. vs Cierre 2026 =
+[Presupuesto 2027] - [Estimación Cierre 2026]
+// formatString: #,0;-#,0;0  ·  displayFolder: 10. Variación por unidad
+
+// Cascada Cierre 2026 → Ppto 2027. El total del gráfico es el Ppto 2027.
+Cascada =
+SWITCH ( [T Tipo], "Inicio", [Cierre Sel], "Paso", [T Var Hojas] )
+// formatStringDefinition: IF ( [T Tipo] = "Paso", "+#,0;-#,0;0", "#,0;-#,0;0" )  ·  displayFolder: 10. Variación por unidad
+
+// Monto según el selector Ingreso / Egreso / Resultado (Resultado por defecto).
+Valor Sel =
+VAR T = SELECTEDVALUE ( Tipo_Valor[Valor], "Resultado" )
+RETURN SWITCH ( T, "Ingreso", [Ingresos MM], "Egreso", [Egresos MM], [Monto MM] )
+// formatString: #,0;-#,0;0  ·  displayFolder: 10. Variación por unidad
+
+Cierre Sel =
+CALCULATE ( [Valor Sel], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Estimación cierre 2026" )
+// formatString: #,0;-#,0;0  ·  displayFolder: 10. Variación por unidad
+
+Ppto 2027 Sel =
+CALCULATE ( [Valor Sel], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+// formatString: #,0;-#,0;0  ·  displayFolder: 10. Variación por unidad
+
+// Variación Cierre 2026 → Ppto 2027 del valor elegido.
+Var Sel =
+[Ppto 2027 Sel] - [Cierre Sel]
+// formatString: #,0;-#,0;0  ·  displayFolder: 10. Variación por unidad
+
+// Inicio o Paso.
+T Tipo =
+IF ( HASONEVALUE ( Cascada_Pasos[Tipo] ), VALUES ( Cascada_Pasos[Tipo] ) )
+// displayFolder: 10. Variación por unidad
+
+// Variación de las hojas visibles. Regla 80/20 con el valor elegido y los filtros: las unidades que suman el 80 % de la variación absoluta son pasos propios; el resto va a Otras unidades.
+T Var Hojas =
+VAR Cand =
+    ADDCOLUMNS (
+        CALCULATETABLE ( VALUES ( Presupuesto_OPEX[Vicerrectoria_Direccion] ),
+            Presupuesto_OPEX[Escenario] IN { "Estimación cierre 2026", "Presupuesto 2027" } ),
+        "A", ABS ( [Var Sel] ) )
+VAR Tot = SUMX ( Cand, [A] )
+VAR Sel =
+    FILTER ( Cand,
+        VAR A0 = [A] VAR V0 = Presupuesto_OPEX[Vicerrectoria_Direccion]
+        RETURN SUMX ( FILTER ( Cand, [A] > A0 || ( [A] = A0 && Presupuesto_OPEX[Vicerrectoria_Direccion] < V0 ) ), [A] ) < 0.8 * Tot )
+VAR SelVR = SELECTCOLUMNS ( Sel, "V", Presupuesto_OPEX[Vicerrectoria_Direccion] )
+VAR H =
+    FILTER ( Cascada_Pasos,
+        Cascada_Pasos[Tipo] = "Paso"
+            && IF ( Cascada_Pasos[Ruta] = "Unidad", Cascada_Pasos[VR] IN SelVR, NOT ( Cascada_Pasos[VR] IN SelVR ) ) )
+RETURN
+    IF ( NOT ISEMPTY ( H ),
+        CALCULATE ( [Var Sel],
+            TREATAS ( SELECTCOLUMNS ( H, "V", Cascada_Pasos[VR], "U", Cascada_Pasos[Unidad], "K", Cascada_Pasos[Clave_Cuenta] ),
+                Presupuesto_OPEX[Vicerrectoria_Direccion], Presupuesto_OPEX[Unidad_Presentacion], Presupuesto_OPEX[Clave_Cuenta] ) ) )
+// formatString: #,0;-#,0;0  ·  displayFolder: 10. Variación por unidad
+
+// Orden de las barras: inicio, luego de mayor a menor impacto, y Otras unidades al final.
+T Orden =
+SWITCH ( TRUE (),
+    [T Tipo] = "Inicio", -1E12,
+    ISINSCOPE ( Cascada_Pasos[Paso] ) && NOT ISINSCOPE ( Cascada_Pasos[Detalle] ) && SELECTEDVALUE ( Cascada_Pasos[Paso] ) = "Otras unidades", 1E12,
+    - ABS ( [Cascada] ) )
+// formatString: 0  ·  displayFolder: 10. Variación por unidad
+
+// Inicio del eje de la cascada (no a escala, como en las láminas 8 y 9). En blanco al hacer drill o si la cascada toca valores negativos.
+T Eje Mínimo =
+VAR Cand =
+    ADDCOLUMNS (
+        CALCULATETABLE ( VALUES ( Presupuesto_OPEX[Vicerrectoria_Direccion] ),
+            Presupuesto_OPEX[Escenario] IN { "Estimación cierre 2026", "Presupuesto 2027" } ),
+        "A", ABS ( [Var Sel] ) )
+VAR Tot = SUMX ( Cand, [A] )
+VAR Sel =
+    FILTER ( Cand,
+        VAR A0 = [A] VAR V0 = Presupuesto_OPEX[Vicerrectoria_Direccion]
+        RETURN SUMX ( FILTER ( Cand, [A] > A0 || ( [A] = A0 && Presupuesto_OPEX[Vicerrectoria_Direccion] < V0 ) ), [A] ) < 0.8 * Tot )
+VAR SelVR = SELECTCOLUMNS ( Sel, "V", Presupuesto_OPEX[Vicerrectoria_Direccion] )
+VAR Pasos = ADDCOLUMNS ( Sel, "D", [Var Sel] )
+VAR C0 = [Cierre Sel]
+VAR C1 = [Ppto 2027 Sel]
+VAR SinOtras = C0 + SUMX ( Pasos, [D] )
+VAR Acum =
+    ADDCOLUMNS ( Pasos, "Nivel",
+        VAR A0 = ABS ( [D] ) VAR V0 = Presupuesto_OPEX[Vicerrectoria_Direccion]
+        RETURN C0 + SUMX ( FILTER ( Pasos, ABS ( [D] ) > A0 || ( ABS ( [D] ) = A0 && Presupuesto_OPEX[Vicerrectoria_Direccion] <= V0 ) ), [D] ) )
+VAR Lo = MIN ( MIN ( C0, C1 ), MIN ( SinOtras, COALESCE ( MINX ( Acum, [Nivel] ), C0 ) ) )
+VAR Hi = MAX ( MAX ( C0, C1 ), MAX ( SinOtras, COALESCE ( MAXX ( Acum, [Nivel] ), C0 ) ) )
+RETURN IF ( NOT HASONEVALUE ( Cascada_Pasos[Paso] ) && Lo > 0, MAX ( 0, Lo - ( Hi - Lo ) * 0.6 ) )
+// formatString: #,0;-#,0;0  ·  displayFolder: 10. Variación por unidad
+
+// Variación Cierre 2026 → Ppto 2027 de la primera unidad.
+C Var A =
+CALCULATE ( [Var Sel], TREATAS ( VALUES ( Comparacion_A[Vicerrectoria_Direccion] ), Presupuesto_OPEX[Vicerrectoria_Direccion] ) )
+// formatString: #,0;-#,0;0  ·  displayFolder: 10. Variación por unidad
+
+// Variación Cierre 2026 → Ppto 2027 de la segunda unidad.
+C Var B =
+CALCULATE ( [Var Sel], TREATAS ( VALUES ( Comparacion_B[Vicerrectoria_Direccion] ), Presupuesto_OPEX[Vicerrectoria_Direccion] ) )
+// formatString: #,0;-#,0;0  ·  displayFolder: 10. Variación por unidad
+
+C Nombre A =
+SELECTEDVALUE ( Comparacion_A[Vicerrectoria_Direccion], "Varias unidades" )
+// displayFolder: 10. Variación por unidad
+
+C Nombre B =
+SELECTEDVALUE ( Comparacion_B[Vicerrectoria_Direccion], "Varias unidades" )
+// displayFolder: 10. Variación por unidad
+
+// Diferencia entre la variación de la segunda unidad y la de la primera.
+C Dif =
+[C Var B] - [C Var A]
+// formatString: #,0;-#,0;0  ·  displayFolder: 10. Variación por unidad
+
+// Cascada entre dos unidades: parte en la variación de la primera, cada agrupación suma la diferencia y el total es la variación de la segunda. La agrupación elegida en «Abrir agrupación» se muestra por grupo de cuenta, y el grupo elegido, por cuenta.
+Comparación =
+VAR T = SELECTEDVALUE ( Eje_Comparacion[Tipo] )
+VAR Ag = SELECTEDVALUE ( Eje_Comparacion[Agrupacion] )
+VAR Gr = SELECTEDVALUE ( Eje_Comparacion[Grupo] )
+VAR Cu = SELECTEDVALUE ( Eje_Comparacion[Cuenta] )
+VAR AO = SELECTEDVALUE ( Abrir_Agrupacion[Agrupacion] )
+VAR GO = IF ( NOT ISBLANK ( AO ) && SELECTEDVALUE ( Abrir_Grupo[Agrupacion] ) = AO, SELECTEDVALUE ( Abrir_Grupo[Grupo] ) )
+VAR Mostrar =
+    SWITCH ( T,
+        "Nombre", SELECTEDVALUE ( Eje_Comparacion[Base] ) = [C Nombre A],
+        "Agr", ISBLANK ( AO ) || Ag <> AO,
+        "Grupo", Ag = AO && ( ISBLANK ( GO ) || Gr <> GO ),
+        "Cuenta", Ag = AO && NOT ISBLANK ( GO ) && Gr = GO,
+        FALSE () )
+VAR V =
+    SWITCH ( T,
+        "Nombre", [C Var A],
+        "Agr", CALCULATE ( [C Dif], KEEPFILTERS ( Mapa_Cuenta_Directorio[Agrupacion_Directorio] = Ag ) ),
+        "Grupo", CALCULATE ( [C Dif], KEEPFILTERS ( Mapa_Cuenta_Directorio[Agrupacion_Directorio] = Ag ), KEEPFILTERS ( Mapa_Cuenta_Directorio[Grupo_Directorio] = Gr ) ),
+        "Cuenta", CALCULATE ( [C Dif], KEEPFILTERS ( Mapa_Cuenta_Directorio[Agrupacion_Directorio] = Ag ), KEEPFILTERS ( Mapa_Cuenta_Directorio[Grupo_Directorio] = Gr ), KEEPFILTERS ( Mapa_Cuenta_Directorio[Grupo_Cuenta] = Cu ) ) )
+RETURN IF ( Mostrar && ( T = "Nombre" || ( NOT ISBLANK ( V ) && V <> 0 ) ), V )
+// formatStringDefinition: "+#,0;-#,0;0"  ·  displayFolder: 10. Variación por unidad
+
+//═══ 11. Python ════════════════════════════════════════════════════════════════════
+
+// Paso abierto (texto) para la cascada de Python; en blanco donde no hay datos, para no agregar filas.
+Py Abrir Paso =
+IF ( NOT ISBLANK ( [Cierre Sel] ) || NOT ISBLANK ( [Ppto 2027 Sel] ), SELECTEDVALUE ( Abrir_Paso[Paso], "" ) )
+// displayFolder: 11. Python
+
+// Unidad abierta en grupos de cuenta (texto) para la cascada de Python.
+Py Abrir Detalle =
+VAR P = SELECTEDVALUE ( Abrir_Paso[Paso] )
+RETURN IF ( NOT ISBLANK ( [Cierre Sel] ) || NOT ISBLANK ( [Ppto 2027 Sel] ), IF ( NOT ISBLANK ( P ) && SELECTEDVALUE ( Abrir_Detalle[Paso] ) = P, SELECTEDVALUE ( Abrir_Detalle[Detalle], "" ), "" ) )
+// displayFolder: 11. Python
+
+// Nombre de la primera unidad para la cascada comparativa de Python.
+Py Nombre A =
+IF ( NOT ISBLANK ( [C Var A] ) || NOT ISBLANK ( [C Var B] ), [C Nombre A] )
+// displayFolder: 11. Python
+
+// Nombre de la segunda unidad para la cascada comparativa de Python.
+Py Nombre B =
+IF ( NOT ISBLANK ( [C Var A] ) || NOT ISBLANK ( [C Var B] ), [C Nombre B] )
+// displayFolder: 11. Python
+
+// Agrupación abierta (texto) para la cascada comparativa de Python.
+Py Abrir Agrupación =
+IF ( NOT ISBLANK ( [C Var A] ) || NOT ISBLANK ( [C Var B] ), SELECTEDVALUE ( Abrir_Agrupacion[Agrupacion], "" ) )
+// displayFolder: 11. Python
+
+// Grupo de cuenta abierto (texto) para la cascada comparativa de Python.
+Py Abrir Grupo =
+VAR A = SELECTEDVALUE ( Abrir_Agrupacion[Agrupacion] )
+RETURN IF ( NOT ISBLANK ( [C Var A] ) || NOT ISBLANK ( [C Var B] ), IF ( NOT ISBLANK ( A ) && SELECTEDVALUE ( Abrir_Grupo[Agrupacion] ) = A, SELECTEDVALUE ( Abrir_Grupo[Grupo], "" ), "" ) )
+// displayFolder: 11. Python
+
+// Título
+Título Cascada Comparación Py =
+"Variación Cierre 2026 → Ppto 2027 · " & [C Nombre A] & " frente a " & [C Nombre B] & " · MM$"
+// displayFolder: 11. Python

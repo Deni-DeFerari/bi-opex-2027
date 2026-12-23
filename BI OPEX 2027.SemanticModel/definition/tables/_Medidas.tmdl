@@ -354,6 +354,11 @@ table _Medidas
 		displayFolder: 6. Calidad
 		lineageTag: aed4fa89-3fd9-589b-9661-29fa6e0210f8
 
+	/// Nombre del libro del presupuesto que se cargó en la última actualización.
+	measure 'Libro Cargado' = CALCULATE ( MAX ( Presupuesto_OPEX[Archivo_Origen] ), REMOVEFILTERS (), Presupuesto_OPEX[Es_Linea_Libro] = TRUE () )
+		displayFolder: 6. Calidad
+		lineageTag: ed07a11e-9312-5ae3-8a0f-2a7d7a22f25d
+
 	measure 'Última Actualización' =
 			VAR f = MAX ( Control_Calidad_OPEX[Fecha_Refresh] )
 			RETURN IF ( ISBLANK ( f ), "Sin datos", FORMAT ( f, "dd-MM-yyyy HH:mm" ) )
@@ -485,9 +490,14 @@ table _Medidas
 		displayFolder: 8. Títulos
 		lineageTag: a5a72287-2430-5e38-a3d7-5d0252a75c24
 
-	measure 'Título Lámina Selección' = "Resultado operacional IP por cuenta · MM$" & [Texto Selección]
+	measure 'Título Lámina Selección' = "Egresos IP por agrupación · MM$" & [Texto Selección]
 		displayFolder: 8. Títulos
 		lineageTag: b662d4a5-2e68-585b-886a-415192f3c92b
+
+	/// Título de la conciliación, con el libro cargado y la fecha de actualización.
+	measure 'Título Conciliación' = "Conciliación con la lámina 6 · MM$ · diferencia = BI − lámina · Libro: " & [Libro Cargado] & " · Actualizado: " & [Última Actualización]
+		displayFolder: 8. Títulos
+		lineageTag: e5534def-7fef-5ae7-a4e2-bf5d2b8f9f98
 
 	measure 'Título Liceo y Fundación' = "Resumen y detalle por cuenta · MM$" & [Texto Selección]
 		displayFolder: 8. Títulos

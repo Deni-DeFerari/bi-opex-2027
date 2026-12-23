@@ -450,8 +450,13 @@
           "properties": {
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Conciliación con la lámina 6 · MM$ · diferencia = BI − lámina'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Título Conciliación"
                 }
               }
             }
