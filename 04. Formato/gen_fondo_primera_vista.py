@@ -33,8 +33,8 @@ t, f = "Ingresos y egresos", F(B, 24)
 d.text((805.5, 45), t, font=f, fill=WHITE, anchor="mm")
 d.rectangle((230, 101, 1895, 130), fill=NAVY)
 f = F(B, 13)
-for x, t in ((270, "Comparar con"), (508, "Abrir ingresos por"), (996, "Abrir egresos por"),
-             (1334, "Vicerrectoría / Dirección"), (1642, "Sede")):
+for x, t in ((270, "Comparar con"), (508, "Abrir ingresos por"), (1106, "Abrir egresos por"),
+             (1424, "Vicerrectoría / Dirección"), (1678, "Sede")):
     d.text((x, 106), t, font=f, fill=YEL)
     d.rectangle((x, 123, x + f.getlength(t), 124), fill=YEL)
 d.rectangle((188, 193, 1919, 1079), fill=CREMA)
