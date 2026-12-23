@@ -668,3 +668,346 @@ RETURN IF ( NOT ISBLANK ( [C Var A] ) || NOT ISBLANK ( [C Var B] ), IF ( NOT ISB
 Título Cascada Comparación Py =
 "Variación Cierre 2026 → Ppto 2027 · " & [C Nombre A] & " frente a " & [C Nombre B] & " · MM$"
 // displayFolder: 11. Python
+
+//═══ 12. Ingresos y egresos ════════════════════════════════════════════════════════
+
+// Escenario contra el que se compara, según el selector.
+Cas Escenario Base =
+SELECTEDVALUE ( Base_Comparacion[Escenario], "Estimación cierre 2026" )
+// displayFolder: 12. Ingresos y egresos
+
+// Nombre corto de la base de comparación.
+Cas Nombre Base =
+SELECTEDVALUE ( Base_Comparacion[Base], "Cierre 2026" )
+// displayFolder: 12. Ingresos y egresos
+
+// MM$ en positivo del lado (ingreso o egreso).
+Cas Monto Base =
+VAR L = SELECTEDVALUE ( Cascada_Eje[Lado] )
+VAR E = [Cas Escenario Base]
+RETURN COALESCE ( CALCULATE ( IF ( L = "Ingreso", [Ingresos MM], - [Egresos MM] ), REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = E ), 0 )
+// formatString: #,0;-#,0;0  ·  displayFolder: 12. Ingresos y egresos
+
+// MM$ en positivo del lado (ingreso o egreso).
+Cas Monto 2027 =
+VAR L = SELECTEDVALUE ( Cascada_Eje[Lado] )
+VAR E = "Presupuesto 2027"
+RETURN COALESCE ( CALCULATE ( IF ( L = "Ingreso", [Ingresos MM], - [Egresos MM] ), REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = E ), 0 )
+// formatString: #,0;-#,0;0  ·  displayFolder: 12. Ingresos y egresos
+
+// Apertura elegida para el lado (ingreso o egreso).
+Cas Vista =
+IF ( SELECTEDVALUE ( Cascada_Eje[Lado] ) = "Ingreso",
+    SELECTEDVALUE ( Abrir_Ingresos[Vista], "Cuenta" ),
+    SELECTEDVALUE ( Abrir_Egresos[Vista], "Agrupación" ) )
+// displayFolder: 12. Ingresos y egresos
+
+// Primera barra de la cascada.
+Cas Inicio =
+VAR L = SELECTEDVALUE ( Cascada_Eje[Lado] )
+VAR V = [Cas Vista]
+VAR X = MAXX ( FILTER ( ALL ( Cascada_Eje ), Cascada_Eje[Lado] = L && Cascada_Eje[Vista] = V && Cascada_Eje[Tipo] = "Inicio" ), Cascada_Eje[Monto] )
+RETURN IF ( ISBLANK ( X ), [Cas Monto Base], X )
+// formatString: #,0;-#,0;0  ·  displayFolder: 12. Ingresos y egresos
+
+// Última barra de la cascada.
+Cas Fin =
+VAR L = SELECTEDVALUE ( Cascada_Eje[Lado] )
+VAR V = [Cas Vista]
+VAR X = MAXX ( FILTER ( ALL ( Cascada_Eje ), Cascada_Eje[Lado] = L && Cascada_Eje[Vista] = V && Cascada_Eje[Tipo] = "Fin" ), Cascada_Eje[Monto] )
+RETURN IF ( ISBLANK ( X ), [Cas Monto 2027], X )
+// formatString: #,0;-#,0;0  ·  displayFolder: 12. Ingresos y egresos
+
+// Presupuesto 2027 menos la base, con el egreso en positivo.
+Cas Var =
+[Cas Monto 2027] - [Cas Monto Base]
+// formatString: #,0;-#,0;0  ·  displayFolder: 12. Ingresos y egresos
+
+// Variación de la cuenta o unidad de la fila del eje.
+Cas Var Clave =
+VAR L = SELECTEDVALUE ( Cascada_Eje[Lado] )
+VAR K = SELECTEDVALUE ( Cascada_Eje[Clave] )
+VAR VF = SELECTEDVALUE ( Cascada_Eje[Vista] )
+VAR X = SELECTEDVALUE ( Cascada_Eje[Monto] )
+RETURN
+    SWITCH ( TRUE (),
+        NOT ISBLANK ( X ), X,
+        VF = "Unidad", CALCULATE ( [Cas Var], KEEPFILTERS ( TREATAS ( { K }, Presupuesto_OPEX[Vicerrectoria_Direccion] ) ) ),
+        L = "Ingreso", CALCULATE ( [Cas Var], KEEPFILTERS ( TREATAS ( { K }, Mapa_Cuenta_Directorio[Cuenta_Directorio] ) ) ),
+        VF = "Cuenta", CALCULATE ( [Cas Var], KEEPFILTERS ( TREATAS ( { K }, Mapa_Cuenta_Directorio[Paso_Egreso] ) ) ),
+        CALCULATE ( [Cas Var], KEEPFILTERS ( TREATAS ( { K }, Mapa_Cuenta_Directorio[Agrupacion_Directorio] ) ) ) )
+// formatString: #,0;-#,0;0  ·  displayFolder: 12. Ingresos y egresos
+
+// Variación que muestra la barra. Por unidad, las 9 de mayor impacto son pasos propios y el resto va a Otras unidades.
+Cas Paso =
+VAR L = SELECTEDVALUE ( Cascada_Eje[Lado] )
+VAR T = SELECTEDVALUE ( Cascada_Eje[Tipo] )
+VAR K = SELECTEDVALUE ( Cascada_Eje[Clave] )
+VAR VF = SELECTEDVALUE ( Cascada_Eje[Vista] )
+VAR V = [Cas Vista]
+VAR F =
+    ADDCOLUMNS (
+        FILTER ( ALL ( Cascada_Eje ), Cascada_Eje[Lado] = L && Cascada_Eje[Vista] = V && Cascada_Eje[Tipo] = "Paso" ),
+        "@d", [Cas Var Clave] + 0 )
+VAR R =
+    ADDCOLUMNS ( F, "@o",
+        VAR D0 = ABS ( [@d] ) VAR K0 = Cascada_Eje[Clave]
+        RETURN IF ( V <> "Unidad", Cascada_Eje[Orden],
+            COUNTROWS ( FILTER ( F, ABS ( [@d] ) > D0 || ( ABS ( [@d] ) = D0 && Cascada_Eje[Clave] < K0 ) ) ) + 1 ) )
+VAR O = MAXX ( FILTER ( R, Cascada_Eje[Clave] = K ), [@o] )
+VAR D = MAXX ( FILTER ( R, Cascada_Eje[Clave] = K ), [@d] )
+VAR S = SUMX ( FILTER ( R, [@o] > 9 ), [@d] )
+VAR VePaso = T = "Paso" && VF = V && ( V <> "Unidad" || O <= 9 ) && ABS ( D ) >= 0.5
+VAR VeOtras = T = "Otras" && VF = V && ABS ( S ) >= 0.5
+RETURN IF ( VePaso, D, IF ( VeOtras, S ) )
+// formatString: +#,0;-#,0;0  ·  displayFolder: 12. Ingresos y egresos
+
+// Nivel en que parte la barra del paso.
+Cas Previo =
+VAR L = SELECTEDVALUE ( Cascada_Eje[Lado] )
+VAR T = SELECTEDVALUE ( Cascada_Eje[Tipo] )
+VAR K = SELECTEDVALUE ( Cascada_Eje[Clave] )
+VAR VF = SELECTEDVALUE ( Cascada_Eje[Vista] )
+VAR V = [Cas Vista]
+VAR F =
+    ADDCOLUMNS (
+        FILTER ( ALL ( Cascada_Eje ), Cascada_Eje[Lado] = L && Cascada_Eje[Vista] = V && Cascada_Eje[Tipo] = "Paso" ),
+        "@d", [Cas Var Clave] + 0 )
+VAR R =
+    ADDCOLUMNS ( F, "@o",
+        VAR D0 = ABS ( [@d] ) VAR K0 = Cascada_Eje[Clave]
+        RETURN IF ( V <> "Unidad", Cascada_Eje[Orden],
+            COUNTROWS ( FILTER ( F, ABS ( [@d] ) > D0 || ( ABS ( [@d] ) = D0 && Cascada_Eje[Clave] < K0 ) ) ) + 1 ) )
+VAR O = MAXX ( FILTER ( R, Cascada_Eje[Clave] = K ), [@o] )
+VAR D = MAXX ( FILTER ( R, Cascada_Eje[Clave] = K ), [@d] )
+VAR S = SUMX ( FILTER ( R, [@o] > 9 ), [@d] )
+VAR VePaso = T = "Paso" && VF = V && ( V <> "Unidad" || O <= 9 ) && ABS ( D ) >= 0.5
+VAR VeOtras = T = "Otras" && VF = V && ABS ( S ) >= 0.5
+VAR B = [Cas Inicio]
+RETURN IF ( VePaso, B + SUMX ( FILTER ( R, [@o] < O ), [@d] ), IF ( VeOtras, B + SUMX ( FILTER ( R, [@o] <= 9 ), [@d] ) ) )
+// formatString: #,0;-#,0;0  ·  displayFolder: 12. Ingresos y egresos
+
+// Orden de las barras: inicio, pasos, Otras unidades y fin.
+Cas Orden =
+VAR L = SELECTEDVALUE ( Cascada_Eje[Lado] )
+VAR T = SELECTEDVALUE ( Cascada_Eje[Tipo] )
+VAR K = SELECTEDVALUE ( Cascada_Eje[Clave] )
+VAR VF = SELECTEDVALUE ( Cascada_Eje[Vista] )
+VAR V = [Cas Vista]
+VAR F =
+    ADDCOLUMNS (
+        FILTER ( ALL ( Cascada_Eje ), Cascada_Eje[Lado] = L && Cascada_Eje[Vista] = V && Cascada_Eje[Tipo] = "Paso" ),
+        "@d", [Cas Var Clave] + 0 )
+VAR R =
+    ADDCOLUMNS ( F, "@o",
+        VAR D0 = ABS ( [@d] ) VAR K0 = Cascada_Eje[Clave]
+        RETURN IF ( V <> "Unidad", Cascada_Eje[Orden],
+            COUNTROWS ( FILTER ( F, ABS ( [@d] ) > D0 || ( ABS ( [@d] ) = D0 && Cascada_Eje[Clave] < K0 ) ) ) + 1 ) )
+VAR O = MAXX ( FILTER ( R, Cascada_Eje[Clave] = K ), [@o] )
+VAR D = MAXX ( FILTER ( R, Cascada_Eje[Clave] = K ), [@d] )
+VAR S = SUMX ( FILTER ( R, [@o] > 9 ), [@d] )
+VAR VePaso = T = "Paso" && VF = V && ( V <> "Unidad" || O <= 9 ) && ABS ( D ) >= 0.5
+VAR VeOtras = T = "Otras" && VF = V && ABS ( S ) >= 0.5
+RETURN IF ( VePaso, O, IF ( VeOtras || NOT ISBLANK ( [Cas Monto Total] ), SELECTEDVALUE ( Cascada_Eje[Orden] ) ) )
+// formatString: 0  ·  displayFolder: 12. Ingresos y egresos
+
+// Inicio del eje (no parte de cero, como en la presentación).
+Cas Piso =
+VAR L = SELECTEDVALUE ( Cascada_Eje[Lado] )
+VAR T = SELECTEDVALUE ( Cascada_Eje[Tipo] )
+VAR K = SELECTEDVALUE ( Cascada_Eje[Clave] )
+VAR VF = SELECTEDVALUE ( Cascada_Eje[Vista] )
+VAR V = [Cas Vista]
+VAR F =
+    ADDCOLUMNS (
+        FILTER ( ALL ( Cascada_Eje ), Cascada_Eje[Lado] = L && Cascada_Eje[Vista] = V && Cascada_Eje[Tipo] = "Paso" ),
+        "@d", [Cas Var Clave] + 0 )
+VAR R =
+    ADDCOLUMNS ( F, "@o",
+        VAR D0 = ABS ( [@d] ) VAR K0 = Cascada_Eje[Clave]
+        RETURN IF ( V <> "Unidad", Cascada_Eje[Orden],
+            COUNTROWS ( FILTER ( F, ABS ( [@d] ) > D0 || ( ABS ( [@d] ) = D0 && Cascada_Eje[Clave] < K0 ) ) ) + 1 ) )
+VAR B = [Cas Inicio]
+VAR P = [Cas Fin]
+VAR N = ADDCOLUMNS ( R, "@n", VAR O0 = [@o] RETURN B + SUMX ( FILTER ( R, [@o] <= O0 ), [@d] ) )
+VAR Lo = MIN ( MIN ( B, P ), COALESCE ( MINX ( N, [@n] ), B ) )
+VAR Hi = MAX ( MAX ( B, P ), COALESCE ( MAXX ( N, [@n] ), B ) )
+VAR Rango = MAX ( Hi - Lo, 1 )
+RETURN IF ( Lo >= 0, MAX ( 0, Lo - Rango * 0.5 ), Lo - Rango * 0.5 )
+// formatString: #,0;-#,0;0  ·  displayFolder: 12. Ingresos y egresos
+
+// Alto reservado para el rótulo sobre la barra.
+Cas Alto Rótulo =
+VAR L = SELECTEDVALUE ( Cascada_Eje[Lado] )
+VAR T = SELECTEDVALUE ( Cascada_Eje[Tipo] )
+VAR K = SELECTEDVALUE ( Cascada_Eje[Clave] )
+VAR VF = SELECTEDVALUE ( Cascada_Eje[Vista] )
+VAR V = [Cas Vista]
+VAR F =
+    ADDCOLUMNS (
+        FILTER ( ALL ( Cascada_Eje ), Cascada_Eje[Lado] = L && Cascada_Eje[Vista] = V && Cascada_Eje[Tipo] = "Paso" ),
+        "@d", [Cas Var Clave] + 0 )
+VAR R =
+    ADDCOLUMNS ( F, "@o",
+        VAR D0 = ABS ( [@d] ) VAR K0 = Cascada_Eje[Clave]
+        RETURN IF ( V <> "Unidad", Cascada_Eje[Orden],
+            COUNTROWS ( FILTER ( F, ABS ( [@d] ) > D0 || ( ABS ( [@d] ) = D0 && Cascada_Eje[Clave] < K0 ) ) ) + 1 ) )
+VAR B = [Cas Inicio]
+VAR P = [Cas Fin]
+VAR N = ADDCOLUMNS ( R, "@n", VAR O0 = [@o] RETURN B + SUMX ( FILTER ( R, [@o] <= O0 ), [@d] ) )
+VAR Lo = MIN ( MIN ( B, P ), COALESCE ( MINX ( N, [@n] ), B ) )
+VAR Hi = MAX ( MAX ( B, P ), COALESCE ( MAXX ( N, [@n] ), B ) )
+VAR Rango = MAX ( Hi - Lo, 1 )
+RETURN Rango * 0.2
+// formatString: #,0;-#,0;0  ·  displayFolder: 12. Ingresos y egresos
+
+// Valor de la barra negra visible: inicio, subtotal o fin.
+Cas Monto Total =
+VAR T = SELECTEDVALUE ( Cascada_Eje[Tipo] )
+VAR K = SELECTEDVALUE ( Cascada_Eje[Clave] )
+VAR VF = SELECTEDVALUE ( Cascada_Eje[Vista] )
+VAR V = [Cas Vista]
+VAR Fija = V IN { "Variables", "Arancel teórico" }
+RETURN
+    SWITCH ( TRUE (),
+        NOT ( T IN { "Inicio", "Subtotal", "Fin" } ), BLANK (),
+        Fija && VF = V, SELECTEDVALUE ( Cascada_Eje[Monto] ),
+        Fija || VF <> "", BLANK (),
+        T = "Fin", [Cas Monto 2027],
+        K = [Cas Nombre Base], [Cas Monto Base] )
+// formatString: #,0;-#,0;0  ·  displayFolder: 12. Ingresos y egresos
+
+// Tramo invisible bajo la barra del paso; lleva el rótulo de las disminuciones.
+Cas Espacio =
+VAR P = [Cas Previo]
+RETURN IF ( NOT ISBLANK ( P ), MIN ( P, P + [Cas Paso] ) - [Cas Piso] )
+// formatStringDefinition: VAR D = [Cas Paso] RETURN IF ( D < 0, """" & IF ( ROUND ( D, 0 ) > 0, "+", IF ( ROUND ( D, 0 ) < 0, "-", "" ) ) & SUBSTITUTE ( FORMAT ( ABS ( D ), "#,0", "en-US" ), ",", "." ) & """", """" & UNICHAR ( 8203 ) & """" )  ·  displayFolder: 12. Ingresos y egresos
+
+// Barra amarilla.
+Cas Aumento =
+VAR D = [Cas Paso]
+RETURN IF ( D > 0, D )
+// formatStringDefinition: """" & UNICHAR ( 8203 ) & """"  ·  displayFolder: 12. Ingresos y egresos
+
+// Barra gris.
+Cas Disminución =
+VAR D = [Cas Paso]
+RETURN IF ( D < 0, - D )
+// formatStringDefinition: """" & UNICHAR ( 8203 ) & """"  ·  displayFolder: 12. Ingresos y egresos
+
+// Barra negra: inicio, subtotal y fin.
+Cas Total =
+VAR X = [Cas Monto Total]
+RETURN IF ( NOT ISBLANK ( X ), X - [Cas Piso] )
+// formatStringDefinition: """" & UNICHAR ( 8203 ) & """"  ·  displayFolder: 12. Ingresos y egresos
+
+// Rótulo sobre las barras de total.
+Cas Rótulo Total =
+IF ( NOT ISBLANK ( [Cas Total] ), [Cas Alto Rótulo] )
+// formatStringDefinition: VAR X = [Cas Monto Total] RETURN """" & IF ( ROUND ( X, 0 ) < 0, "-", "" ) & SUBSTITUTE ( FORMAT ( ABS ( X ), "#,0", "en-US" ), ",", "." ) & """"  ·  displayFolder: 12. Ingresos y egresos
+
+// Rótulo sobre los aumentos.
+Cas Rótulo Aumento =
+IF ( [Cas Paso] > 0, [Cas Alto Rótulo] )
+// formatStringDefinition: VAR D = [Cas Paso] RETURN """" & IF ( ROUND ( D, 0 ) > 0, "+", IF ( ROUND ( D, 0 ) < 0, "-", "" ) ) & SUBSTITUTE ( FORMAT ( ABS ( D ), "#,0", "en-US" ), ",", "." ) & """"  ·  displayFolder: 12. Ingresos y egresos
+
+// Texto de la barra para la ventana emergente.
+Cas Detalle =
+VAR D = [Cas Paso]
+VAR B = [Cas Inicio]
+RETURN IF ( NOT ISBLANK ( D ), IF ( ROUND ( D, 0 ) > 0, "+", IF ( ROUND ( D, 0 ) < 0, "-", "" ) ) & SUBSTITUTE ( FORMAT ( ABS ( D ), "#,0", "en-US" ), ",", "." ) & " MM$" & IF ( B <> 0, " · " & IF ( DIVIDE ( D, B ) * 100 > 0, "+", IF ( DIVIDE ( D, B ) * 100 < 0, "-", "" ) ) & SUBSTITUTE ( FORMAT ( ABS ( DIVIDE ( D, B ) * 100 ), "0.0", "en-US" ), ".", "," ) & " %" & " de la barra inicial" ) )
+// displayFolder: 12. Ingresos y egresos
+
+// Nombre del lado, variación total y porcentaje.
+Cas Encabezado =
+VAR L = SELECTEDVALUE ( Cascada_Eje[Lado] )
+VAR V = [Cas Vista]
+VAR B = [Cas Inicio]
+VAR D = [Cas Fin] - B
+VAR Ref = SWITCH ( V, "Variables", "Forecast 2026 (aranceles)", "Arancel teórico", "Aranceles teóricos*", [Cas Nombre Base] )
+RETURN IF ( L = "Ingreso", "Ingresos", "Egresos" ) & "  ·  " & IF ( ROUND ( D, 0 ) > 0, "+", IF ( ROUND ( D, 0 ) < 0, "-", "" ) ) & SUBSTITUTE ( FORMAT ( ABS ( D ), "#,0", "en-US" ), ",", "." ) & " MM$" & IF ( B <> 0, "  ·  " & IF ( DIVIDE ( D, B ) * 100 > 0, "+", IF ( DIVIDE ( D, B ) * 100 < 0, "-", "" ) ) & SUBSTITUTE ( FORMAT ( ABS ( DIVIDE ( D, B ) * 100 ), "0.0", "en-US" ), ".", "," ) & " %" ) & "  vs " & Ref
+// displayFolder: 12. Ingresos y egresos
+
+// Lectura automática: mayor alza y mayor baja.
+Cas Lectura =
+VAR L = SELECTEDVALUE ( Cascada_Eje[Lado] )
+VAR T = SELECTEDVALUE ( Cascada_Eje[Tipo] )
+VAR K = SELECTEDVALUE ( Cascada_Eje[Clave] )
+VAR VF = SELECTEDVALUE ( Cascada_Eje[Vista] )
+VAR V = [Cas Vista]
+VAR F =
+    ADDCOLUMNS (
+        FILTER ( ALL ( Cascada_Eje ), Cascada_Eje[Lado] = L && Cascada_Eje[Vista] = V && Cascada_Eje[Tipo] = "Paso" ),
+        "@d", [Cas Var Clave] + 0 )
+VAR R =
+    ADDCOLUMNS ( F, "@o",
+        VAR D0 = ABS ( [@d] ) VAR K0 = Cascada_Eje[Clave]
+        RETURN IF ( V <> "Unidad", Cascada_Eje[Orden],
+            COUNTROWS ( FILTER ( F, ABS ( [@d] ) > D0 || ( ABS ( [@d] ) = D0 && Cascada_Eje[Clave] < K0 ) ) ) + 1 ) )
+VAR Sube = TOPN ( 1, FILTER ( F, [@d] >= 0.5 ), [@d], DESC, Cascada_Eje[Clave], ASC )
+VAR Baja = TOPN ( 1, FILTER ( F, [@d] <= -0.5 ), [@d], ASC, Cascada_Eje[Clave], ASC )
+VAR DS = MAXX ( Sube, [@d] )
+VAR DB = MINX ( Baja, [@d] )
+VAR FinV = [Cas Fin]
+VAR FinL = CALCULATE ( [Ingresos MM], REMOVEFILTERS (), Dim_Escenario[Escenario] = "Presupuesto 2027", Presupuesto_OPEX[Sociedad] = "Instituto Profesional" )
+VAR Nota =
+    IF ( V IN { "Variables", "Arancel teórico" }, "  ·  Cifras de la presentación para todo el IP; no cambian con los filtros" )
+        & IF ( V = "Variables", "  ·  Antes de incobrables, educación continua y otros servicios" )
+        & IF ( V = "Arancel teórico", "  ·  *Aranceles más matrículas" )
+        & IF ( V = "Arancel teórico" && ABS ( FinV - FinL ) > 1, "  ·  REVISAR: el libro cargado cierra en " & SUBSTITUTE ( FORMAT ( ABS ( FinL ), "#,0", "en-US" ), ",", "." ) )
+RETURN
+    IF ( ISEMPTY ( Sube ), "Sin alzas", "Mayor alza: " & MAXX ( Sube, Cascada_Eje[Etiqueta] ) & " (" & IF ( ROUND ( DS, 0 ) > 0, "+", IF ( ROUND ( DS, 0 ) < 0, "-", "" ) ) & SUBSTITUTE ( FORMAT ( ABS ( DS ), "#,0", "en-US" ), ",", "." ) & ")" )
+        & "  ·  "
+        & IF ( ISEMPTY ( Baja ), "sin bajas", "Mayor baja: " & MAXX ( Baja, Cascada_Eje[Etiqueta] ) & " (" & IF ( ROUND ( DB, 0 ) > 0, "+", IF ( ROUND ( DB, 0 ) < 0, "-", "" ) ) & SUBSTITUTE ( FORMAT ( ABS ( DB ), "#,0", "en-US" ), ",", "." ) & ")" )
+        & Nota
+// displayFolder: 12. Ingresos y egresos
+
+// Título del gráfico.
+Título Cascada Ingresos =
+CALCULATE ( [Cas Encabezado], Cascada_Eje[Lado] = "Ingreso" )
+// displayFolder: 12. Ingresos y egresos
+
+// Subtítulo del gráfico.
+Lectura Cascada Ingresos =
+CALCULATE ( [Cas Lectura], Cascada_Eje[Lado] = "Ingreso" )
+// displayFolder: 12. Ingresos y egresos
+
+// Título del gráfico.
+Título Cascada Egresos =
+CALCULATE ( [Cas Encabezado], Cascada_Eje[Lado] = "Egreso" )
+// displayFolder: 12. Ingresos y egresos
+
+// Subtítulo del gráfico.
+Lectura Cascada Egresos =
+CALCULATE ( [Cas Lectura], Cascada_Eje[Lado] = "Egreso" )
+// displayFolder: 12. Ingresos y egresos
+
+// Resultado operacional y margen.
+Tarjeta Resultado Base =
+VAR I = CALCULATE ( [Cas Monto Base], Cascada_Eje[Lado] = "Ingreso" )
+VAR E = CALCULATE ( [Cas Monto Base], Cascada_Eje[Lado] = "Egreso" )
+VAR X = I - E
+RETURN IF ( ROUND ( X, 0 ) < 0, "-", "" ) & SUBSTITUTE ( FORMAT ( ABS ( X ), "#,0", "en-US" ), ",", "." ) & IF ( I > 0, "  ·  " & SUBSTITUTE ( FORMAT ( DIVIDE ( X, I ), "0.0 %", "en-US" ), ".", "," ) )
+// displayFolder: 12. Ingresos y egresos
+
+// Resultado operacional y margen.
+Tarjeta Resultado Ppto 2027 =
+VAR I = CALCULATE ( [Cas Monto 2027], Cascada_Eje[Lado] = "Ingreso" )
+VAR E = CALCULATE ( [Cas Monto 2027], Cascada_Eje[Lado] = "Egreso" )
+VAR X = I - E
+RETURN IF ( ROUND ( X, 0 ) < 0, "-", "" ) & SUBSTITUTE ( FORMAT ( ABS ( X ), "#,0", "en-US" ), ",", "." ) & IF ( I > 0, "  ·  " & SUBSTITUTE ( FORMAT ( DIVIDE ( X, I ), "0.0 %", "en-US" ), ".", "," ) )
+// displayFolder: 12. Ingresos y egresos
+
+// Variación del resultado contra la base elegida.
+Tarjeta Variación Resultado =
+VAR X = CALCULATE ( [Cas Var], Cascada_Eje[Lado] = "Ingreso" ) - CALCULATE ( [Cas Var], Cascada_Eje[Lado] = "Egreso" )
+VAR B = CALCULATE ( [Cas Monto Base], Cascada_Eje[Lado] = "Ingreso" ) - CALCULATE ( [Cas Monto Base], Cascada_Eje[Lado] = "Egreso" )
+RETURN IF ( ROUND ( X, 0 ) > 0, "+", IF ( ROUND ( X, 0 ) < 0, "-", "" ) ) & SUBSTITUTE ( FORMAT ( ABS ( X ), "#,0", "en-US" ), ",", "." ) & IF ( B > 0, "  ·  " & IF ( DIVIDE ( X, B ) * 100 > 0, "+", IF ( DIVIDE ( X, B ) * 100 < 0, "-", "" ) ) & SUBSTITUTE ( FORMAT ( ABS ( DIVIDE ( X, B ) * 100 ), "0.0", "en-US" ), ".", "," ) & " %" )
+// displayFolder: 12. Ingresos y egresos
+
+// Pesos de egreso adicional por cada peso de ingreso adicional.
+Tarjeta Egreso por Ingreso =
+VAR I = CALCULATE ( [Cas Var], Cascada_Eje[Lado] = "Ingreso" )
+VAR E = CALCULATE ( [Cas Var], Cascada_Eje[Lado] = "Egreso" )
+RETURN IF ( I >= 0.5 && E >= 0.5, SUBSTITUTE ( FORMAT ( DIVIDE ( E, I ), "0.0", "en-US" ), ".", "," ), "—" )
+// displayFolder: 12. Ingresos y egresos

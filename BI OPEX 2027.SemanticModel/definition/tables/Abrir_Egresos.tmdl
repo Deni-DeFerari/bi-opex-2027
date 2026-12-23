@@ -1,0 +1,30 @@
+/// Selector «Abrir egresos por» de la página Ingresos y egresos. Sin selección, Agrupación.
+table Abrir_Egresos
+	lineageTag: 0f0c04f7-ed92-50cd-b27e-2df5911036ba
+
+	column Vista
+		dataType: string
+		lineageTag: 70197a16-c853-5fde-8e81-23308b43d91f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Vista]
+		sortByColumn: Orden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9ebae7c3-ed07-5e44-8675-cd68b826cd3f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Abrir_Egresos = calculated
+		mode: import
+		source =
+				DATATABLE ( "Vista", STRING, "Orden", INTEGER, { { "Agrupación", 1 }, { "Cuenta", 2 }, { "Unidad", 3 } } )
+

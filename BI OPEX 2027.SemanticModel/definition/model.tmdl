@@ -31,6 +31,10 @@ ref table Abrir_Agrupacion
 ref table Abrir_Grupo
 ref table Abrir_Paso
 ref table Abrir_Detalle
+ref table Base_Comparacion
+ref table Abrir_Ingresos
+ref table Abrir_Egresos
+ref table Cascada_Eje
 
 ref cultureInfo es-MX
 
