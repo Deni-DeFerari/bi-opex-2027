@@ -1062,7 +1062,7 @@ table _Medidas
 		displayFolder: 12. Ingresos y egresos
 		lineageTag: 430126dc-5142-5739-acc3-9a594059c3a5
 
-	/// Lectura automática: mayor alza y mayor baja.
+	/// Lectura automática: mayor aumento y mayor disminución; si todo va en el mismo sentido, los dos mayores.
 	measure 'Cas Lectura' =
 			VAR L = SELECTEDVALUE ( Cascada_Eje[Lado] )
 			VAR T = SELECTEDVALUE ( Cascada_Eje[Tipo] )
@@ -1078,10 +1078,13 @@ table _Medidas
 			        VAR D0 = ABS ( [@d] ) VAR K0 = Cascada_Eje[Clave]
 			        RETURN IF ( V <> "Unidad", Cascada_Eje[Orden],
 			            COUNTROWS ( FILTER ( F, ABS ( [@d] ) > D0 || ( ABS ( [@d] ) = D0 && Cascada_Eje[Clave] < K0 ) ) ) + 1 ) )
-			VAR Sube = TOPN ( 1, FILTER ( F, [@d] >= 0.5 ), [@d], DESC, Cascada_Eje[Clave], ASC )
-			VAR Baja = TOPN ( 1, FILTER ( F, [@d] <= -0.5 ), [@d], ASC, Cascada_Eje[Clave], ASC )
-			VAR DS = MAXX ( Sube, [@d] )
-			VAR DB = MINX ( Baja, [@d] )
+			VAR Sube = FILTER ( F, [@d] >= 0.5 )
+			VAR Baja = FILTER ( F, [@d] <= -0.5 )
+			VAR NS = COUNTROWS ( Sube ) + 0
+			VAR NB = COUNTROWS ( Baja ) + 0
+			// Si todo va en el mismo sentido se nombran las dos mayores; si no, la mayor de cada lado.
+			VAR TS = CONCATENATEX ( TOPN ( IF ( NB = 0, 2, 1 ), Sube, [@d], DESC, Cascada_Eje[Clave], ASC ), Cascada_Eje[Etiqueta] & " (+" & SUBSTITUTE ( FORMAT ( ABS ( [@d] ), "#,0", "en-US" ), ",", "." ) & ")", " y ", [@d], DESC )
+			VAR TB = CONCATENATEX ( TOPN ( IF ( NS = 0, 2, 1 ), Baja, [@d], ASC, Cascada_Eje[Clave], ASC ), Cascada_Eje[Etiqueta] & " (-" & SUBSTITUTE ( FORMAT ( ABS ( [@d] ), "#,0", "en-US" ), ",", "." ) & ")", " y ", [@d], ASC )
 			VAR FinV = [Cas Fin]
 			VAR FinL = CALCULATE ( [Ingresos MM], REMOVEFILTERS (), Dim_Escenario[Escenario] = "Presupuesto 2027", Presupuesto_OPEX[Sociedad] = "Instituto Profesional" )
 			VAR Nota =
@@ -1090,9 +1093,11 @@ table _Medidas
 			        & IF ( V = "Arancel teórico", "  ·  *Aranceles más matrículas" )
 			        & IF ( V = "Arancel teórico" && ABS ( FinV - FinL ) > 1, "  ·  REVISAR: el libro cargado cierra en " & SUBSTITUTE ( FORMAT ( ABS ( FinL ), "#,0", "en-US" ), ",", "." ) )
 			RETURN
-			    IF ( ISEMPTY ( Sube ), "Sin alzas", "Mayor alza: " & MAXX ( Sube, Cascada_Eje[Etiqueta] ) & " (" & IF ( ROUND ( DS, 0 ) > 0, "+", IF ( ROUND ( DS, 0 ) < 0, "-", "" ) ) & SUBSTITUTE ( FORMAT ( ABS ( DS ), "#,0", "en-US" ), ",", "." ) & ")" )
-			        & "  ·  "
-			        & IF ( ISEMPTY ( Baja ), "sin bajas", "Mayor baja: " & MAXX ( Baja, Cascada_Eje[Etiqueta] ) & " (" & IF ( ROUND ( DB, 0 ) > 0, "+", IF ( ROUND ( DB, 0 ) < 0, "-", "" ) ) & SUBSTITUTE ( FORMAT ( ABS ( DB ), "#,0", "en-US" ), ",", "." ) & ")" )
+			    SWITCH ( TRUE (),
+			        NS = 0 && NB = 0, "Sin variación entre ambos escenarios",
+			        NB = 0, IF ( NS > 1, "Mayores aumentos: ", "Mayor aumento: " ) & TS,
+			        NS = 0, IF ( NB > 1, "Mayores disminuciones: ", "Mayor disminución: " ) & TB,
+			        "Mayor aumento: " & TS & "  ·  Mayor disminución: " & TB )
 			        & Nota
 		displayFolder: 12. Ingresos y egresos
 		lineageTag: 3e73a09c-5daf-55d0-a2b9-858d363de100
