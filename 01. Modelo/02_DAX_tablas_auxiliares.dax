@@ -19,7 +19,6 @@ DATATABLE (
     }
 )
 
-
 //═══ TABLA CALCULADA · Mapa_Cuenta_Directorio ══════════════════════════════════════
 Mapa_Cuenta_Directorio =
 // Traduce el "Grupo Cuenta" de la base al agrupado del directorio. Tres
@@ -103,11 +102,18 @@ VAR Base =
 
             // ── 5-Provisiones Centrales ───────────────────────────────────────────
             // No están en el libro: entran como filas propias desde la consulta.
-            { "5-Provisiones Centrales", "Beca Materiales",  "Beca Materiales",  1, FALSE },
-            { "5-Provisiones Centrales", "Plan Estratégico", "Plan Estratégico", 2, FALSE },
+            { "5-Beca Materiales", "Beca Materiales",  "Beca Materiales",  1, FALSE },
+            { "6-Plan Estratégico", "Plan Estratégico", "Plan Estratégico", 2, FALSE },
 
             // ── Liceo, Fundación y P&S (cifras de su presentación) ──────────────
             { "1-Ingresos", "03 - Subvenciones Estatales", "03 - Subvenciones Estatales", 8, FALSE },
+            { "1-Ingresos", "03.1 Subvención normal", "03 - Subvenciones Estatales", 8, TRUE },
+            { "1-Ingresos", "03.2 Subvención SEP prioritario", "03 - Subvenciones Estatales", 8, TRUE },
+            { "1-Ingresos", "03.3 Subvención SEP preferente", "03 - Subvenciones Estatales", 8, TRUE },
+            { "1-Ingresos", "03.4 Subvención mantenimiento", "03 - Subvenciones Estatales", 8, TRUE },
+            { "1-Ingresos", "03.5 Subvención pro retención", "03 - Subvenciones Estatales", 8, TRUE },
+            { "1-Ingresos", "03.6 Reforma previsional", "03 - Subvenciones Estatales", 8, TRUE },
+            { "1-Ingresos", "03.7 Remuneraciones", "03 - Subvenciones Estatales", 8, TRUE },
             { "1-Ingresos", "(Total de la agrupación)", "Total de la agrupación", 99, FALSE },
             { "2-Costos Operacionales", "(Total de la agrupación)", "Total de la agrupación", 99, FALSE },
             { "3-Costo Planta", "(Total de la agrupación)", "Total de la agrupación", 99, FALSE },
@@ -131,13 +137,13 @@ RETURN
                     "2-Costos Operacionales", "Costos Operacionales",
                     "3-Costo Planta", "Costo Planta",
                     "4-Gastos Generales", "Gastos Generales",
-                    "5-Provisiones Centrales", "Provisiones Centrales",
+                    "5-Beca Materiales", "Beca Materiales",
+                    "6-Plan Estratégico", "Plan Estratégico",
                     [Agrupacion]
                 )
         ),
         "Cuenta_Directorio", [Agrupacion_Directorio] & " · " & [Grupo_Directorio]
     )
-
 
 //═══ TABLA CALCULADA · Directorio_Agrupacion ═══════════════════════════════════════
 Directorio_Agrupacion =
@@ -193,7 +199,6 @@ DATATABLE (
     }
 )
 
-
 //═══ TABLA CALCULADA · Lineas_Resultado ════════════════════════════════════════════
 Lineas_Resultado =
 // Las filas del estado de resultados, en el orden de la lámina 6.
@@ -214,12 +219,11 @@ DATATABLE (
     }
 )
 
-
 //═══ TABLA CALCULADA · Diferencias_Directorio ══════════════════════════════════════
 Diferencias_Directorio =
 // Diferencias entre la base y lo presentado al directorio, nombradas y medidas.
-// Las tres primeras explican por qué el libro solo no alcanza el total de la
-// lámina 6; las tres siguientes son láminas que no siguen a su propia base.
+// Las primeras explican por qué el libro solo no alcanza el total de la lámina 6;
+// las tres últimas son láminas que no calzan con la base cargada.
 // MM$ con el signo de la presentación. Se recalcula en cada actualización.
 VAR IP = "Instituto Profesional"
 VAR Esc = "Presupuesto 2027"
@@ -248,7 +252,7 @@ VAR plan =
 VAR ing26 =
     SUMX (
         FILTER ( Presupuesto_OPEX,
-            Presupuesto_OPEX[Entidad] = IP && Presupuesto_OPEX[Escenario] = "Estimación cierre 2026"
+            Presupuesto_OPEX[Sociedad] = IP && Presupuesto_OPEX[Escenario] = "Estimación cierre 2026"
                 && NOT Presupuesto_OPEX[Es_Egreso] ),
         Presupuesto_OPEX[Monto_Resultado]
     ) / fnMM
@@ -256,19 +260,35 @@ VAR ing26 =
 VAR cd27 =
     SUMX (
         FILTER ( Presupuesto_OPEX,
-            Presupuesto_OPEX[Entidad] = IP && Presupuesto_OPEX[Escenario] = Esc
+            Presupuesto_OPEX[Sociedad] = IP && Presupuesto_OPEX[Escenario] = Esc
                 && Presupuesto_OPEX[Agrupacion] = "2-Costo Docente" ),
         Presupuesto_OPEX[Monto_Resultado]
     ) / fnMM
-// Lámina 21, VREG 2027 en la base
+// Lámina 21 = VREG P&S (unidad VREG_PS) 2027 en la base
 VAR vreg27 =
     SUMX (
         FILTER ( Presupuesto_OPEX,
-            Presupuesto_OPEX[Entidad] = IP && Presupuesto_OPEX[Escenario] = Esc
-                && Presupuesto_OPEX[Nueva_Macro_Unidad] = "VREG" ),
+            Presupuesto_OPEX[Sociedad] = IP && Presupuesto_OPEX[Escenario] = Esc
+                && Presupuesto_OPEX[Vicerrectoria_Direccion] = "VREG P&S" ),
         Presupuesto_OPEX[Monto_Resultado]
     ) / fnMM
-RETURN
+VAR lamBeca =
+    SUMX (
+        FILTER ( Directorio_Agrupacion,
+            Directorio_Agrupacion[Escenario] = Esc && Directorio_Agrupacion[Linea] = "Beca Materiales" ),
+        Directorio_Agrupacion[Monto_MM]
+    )
+VAR lamPlan =
+    SUMX (
+        FILTER ( Directorio_Agrupacion,
+            Directorio_Agrupacion[Escenario] = Esc && Directorio_Agrupacion[Linea] = "Plan Estratégico" ),
+        Directorio_Agrupacion[Monto_MM]
+    )
+// Hasta 2 MM$ es redondeo o error de la propia lámina; más que eso, cambió el libro.
+VAR Tol = 2
+VAR Post = "Libro posterior a la lámina"
+VAR DetPost = "El libro cargado cambió después de la presentación."
+VAR Filas =
     UNION (
         ROW ("Orden", 4, "Diferencia", "Lámina 10 · Ingresos Estimación cierre 2026",
               "Monto_Lamina", 306610.0, "Monto_BI", ing26, "Monto_MM", ing26 - 306610.0,
@@ -279,29 +299,151 @@ RETURN
               "Estado", "Corregida con la tabla dinámica TD VR",
               "Detalle", FORMAT ( nCorr, "0" ) & " celdas #REF! en el libro (CeCo 1). Reparar en el origen." ),
         ROW ("Orden", 2, "Diferencia", "Beca Materiales 2027",
-              "Monto_Lamina", BLANK (), "Monto_BI", beca, "Monto_MM", BLANK (),
+              "Monto_Lamina", lamBeca, "Monto_BI", beca, "Monto_MM", beca - lamBeca,
               "Estado", "Carga manual",
-              "Detalle", "Fuera del libro. Monto de la lámina 6." ),
+              "Detalle", "Fuera del libro. " & IF ( ABS ( beca - lamBeca ) < 1, "Monto de la lámina 6.", "Monto actualizado después de la lámina 6." ) ),
         ROW ("Orden", 3, "Diferencia", "Plan Estratégico 2027",
-              "Monto_Lamina", BLANK (), "Monto_BI", plan, "Monto_MM", BLANK (),
+              "Monto_Lamina", lamPlan, "Monto_BI", plan, "Monto_MM", plan - lamPlan,
               "Estado", "Carga manual",
-              "Detalle", "Fuera del libro. Monto de la lámina 6." ),
+              "Detalle", "Fuera del libro. " & IF ( ABS ( plan - lamPlan ) < 1, "Monto de la lámina 6.", "Monto actualizado después de la lámina 6." ) ),
         ROW ("Orden", 5, "Diferencia", "Lámina 12 · Costo Docente 2027",
               "Monto_Lamina", -94035.0, "Monto_BI", cd27, "Monto_MM", cd27 + 94035.0,
-              "Estado", "Error de la lámina",
-              "Detalle", "El detalle de la lámina suma 94.032; la tabla dinámica, 94.034." ),
-        ROW ("Orden", 6, "Diferencia", "Lámina 21 · Resultado VREG 2027",
+              "Estado", IF ( ABS ( cd27 + 94035.0 ) <= Tol, "Error de la lámina", Post ),
+              "Detalle", IF ( ABS ( cd27 + 94035.0 ) <= Tol, "El detalle de la lámina suma 94.032; la tabla dinámica, 94.034.", DetPost ) ),
+        ROW ("Orden", 6, "Diferencia", "Lámina 21 · Resultado VREG P&S 2027",
               "Monto_Lamina", 416.0, "Monto_BI", vreg27, "Monto_MM", vreg27 - 416.0,
-              "Estado", "En revisión",
-              "Detalle", "La lámina no suma su Costo Planta ni todo su Gasto General. El BI usa la base." )
+              "Estado", IF ( ABS ( vreg27 - 416.0 ) <= Tol, "Explicada", Post ),
+              "Detalle", IF ( ABS ( vreg27 - 416.0 ) <= Tol, "", DetPost & " " )
+                  & "La lámina 21 muestra VREG P&S (unidad VREG_PS). Su Costo Planta es de toda la VREG y en el BI está en VREG IP." )
     )
+// Rectoría solo se muestra mientras el libro traiga celdas #REF! corregidas.
+RETURN
+    FILTER ( Filas, [Orden] <> 1 || nCorr > 0 )
 
+//═══ TABLA CALCULADA · Comentarios_Presentacion ════════════════════════════════════
+Comentarios_Presentacion =
+DATATABLE (
+	"Sociedad", STRING, "Orden", INTEGER, "Tema", STRING,
+	"Cifra", STRING, "Comentario", STRING, "Lamina", INTEGER,
+	{
+	{ "Liceo Politécnico Andes", 1, "Ingresos", "MM$ 77", "Cantidad de alumnos proyectada: 1.300. Asistencia proyectada de 90 %.", 4 },
+	{ "Liceo Politécnico Andes", 2, "Costo Docente", "MM$ 73", "Aumento de bonos ministeriales, avance en carrera docente (tramos y antigüedad). Se mantiene el cuerpo docente 2026 y sala cuna 3 personas. BRP, cambio de estructura según resultado de evaluación de carrera docente y aumento en el aporte previsional con cargo al empleador.", 5 },
+	{ "Liceo Politécnico Andes", 3, "Costo Planta", "MM$ -74", "Ajuste en tasa de ocupación esperada, tasa de ausentismo del liceo, ajustes de la reforma previsional y ajuste en topes de UF para descuentos de leyes sociales. Cambio de Servicios de Personal Externo a Gastos Generales.", 6 },
+	{ "Fundación Duoc UC", 1, "Ingresos", "", "Arriendos empresas relacionadas: MM$ 25.298.", 12 },
+	{ "Fundación Duoc UC", 4, "Gastos Generales", "", "Lastarrias, seguridad y mantenciones: MM$ 290.", 12 },
+	{ "P&S", 1, "Ingresos", "", "Baja en ingresos MM$ 871: estacionamientos MM$ 67; puntos de alimentación MM$ 616; antenas MM$ 129; otros MM$ 59.", 14 },
+	{ "P&S", 5, "Egresos", "", "Baja en egresos MM$ 195: estacionamientos MM$ 3; puntos de alimentación MM$ 73; otros MM$ 119.", 14 }
+	}
+)
 
-//═══ COLUMNA CALCULADA en Presupuesto_OPEX ════════════════════════════════════
+//═══ TABLA CALCULADA · Cascada_Pasos ═══════════════════════════════════════════════
+Cascada_Pasos =
+VAR Hojas =
+    DISTINCT (
+        SELECTCOLUMNS (
+            FILTER ( Presupuesto_OPEX, Presupuesto_OPEX[Escenario] IN { "Estimación cierre 2026", "Presupuesto 2027" } ),
+            "VR", Presupuesto_OPEX[Vicerrectoria_Direccion],
+            "Unidad", Presupuesto_OPEX[Unidad_Presentacion],
+            "Grupo", RELATED ( Mapa_Cuenta_Directorio[Grupo_Directorio] ),
+            "Cuenta", RELATED ( Mapa_Cuenta_Directorio[Grupo_Cuenta] ),
+            "Clave_Cuenta", Presupuesto_OPEX[Clave_Cuenta]
+        )
+    )
+VAR Propias =
+    SELECTCOLUMNS ( Hojas, "Tipo", "Paso", "Ruta", "Unidad", "Paso", [VR], "Detalle", [Unidad], "Grupo", [Grupo], "Cuenta", [Cuenta],
+        "VR", [VR], "Unidad", [Unidad], "Clave_Cuenta", [Clave_Cuenta] )
+VAR Otras =
+    SELECTCOLUMNS ( Hojas, "Tipo", "Paso", "Ruta", "Otras", "Paso", "Otras unidades", "Detalle", [VR], "Grupo", [Grupo], "Cuenta", [Cuenta],
+        "VR", [VR], "Unidad", [Unidad], "Clave_Cuenta", [Clave_Cuenta] )
+VAR Inicio =
+    DATATABLE ( "Tipo", STRING, "Ruta", STRING, "Paso", STRING, "Detalle", STRING, "Grupo", STRING, "Cuenta", STRING,
+        "VR", STRING, "Unidad", STRING, "Clave_Cuenta", STRING,
+        { { "Inicio", "", "Cierre 2026", "Cierre 2026", "Cierre 2026", "Cierre 2026", "", "", "" } } )
+RETURN UNION ( Inicio, Propias, Otras )
+
+//═══ TABLA CALCULADA · Tipo_Valor ══════════════════════════════════════════════════
+Tipo_Valor =
+DATATABLE ( "Valor", STRING, "Orden", INTEGER, { { "Resultado", 1 }, { "Ingreso", 2 }, { "Egreso", 3 } } )
+
+//═══ TABLA CALCULADA · Comparacion_A ═══════════════════════════════════════════════
+Comparacion_A =
+DISTINCT (
+    SELECTCOLUMNS (
+        FILTER ( Presupuesto_OPEX, Presupuesto_OPEX[Escenario] IN { "Estimación cierre 2026", "Presupuesto 2027" } ),
+        "Vicerrectoria_Direccion", Presupuesto_OPEX[Vicerrectoria_Direccion],
+        "Unidad", Presupuesto_OPEX[Unidad_Presentacion],
+        "Orden_VR", Presupuesto_OPEX[Orden_VR]
+    )
+)
+
+//═══ TABLA CALCULADA · Comparacion_B ═══════════════════════════════════════════════
+Comparacion_B =
+DISTINCT (
+    SELECTCOLUMNS (
+        FILTER ( Presupuesto_OPEX, Presupuesto_OPEX[Escenario] IN { "Estimación cierre 2026", "Presupuesto 2027" } ),
+        "Vicerrectoria_Direccion", Presupuesto_OPEX[Vicerrectoria_Direccion],
+        "Unidad", Presupuesto_OPEX[Unidad_Presentacion],
+        "Orden_VR", Presupuesto_OPEX[Orden_VR]
+    )
+)
+
+//═══ TABLA CALCULADA · Eje_Comparacion ═════════════════════════════════════════════
+Eje_Comparacion =
+VAR M =
+    SELECTCOLUMNS ( Mapa_Cuenta_Directorio,
+        "Cod", Mapa_Cuenta_Directorio[Agrupacion], "Agr", Mapa_Cuenta_Directorio[Agrupacion_Directorio],
+        "Gr", Mapa_Cuenta_Directorio[Grupo_Directorio], "Cu", Mapa_Cuenta_Directorio[Grupo_Cuenta],
+        "OD", Mapa_Cuenta_Directorio[Orden_Directorio] )
+VAR Cods = DISTINCT ( SELECTCOLUMNS ( M, "Cod", [Cod], "Agr", [Agr] ) )
+VAR RankAgr = ADDCOLUMNS ( Cods, "RA", VAR C = [Cod] RETURN COUNTROWS ( FILTER ( Cods, [Cod] < C ) ) + 1 )
+VAR Agrs = SELECTCOLUMNS ( RankAgr, "Tipo", "Agr", "Base", [Agr], "Agrupacion", [Agr], "Grupo", "", "Cuenta", "",
+        "Clave", FORMAT ( [RA], "00" ) )
+VAR Grs = DISTINCT ( SELECTCOLUMNS ( M, "Tipo", "Grupo", "Base", [Gr], "Agrupacion", [Agr], "Grupo", [Gr], "Cuenta", "",
+        "Clave", FORMAT ( MAXX ( FILTER ( RankAgr, [Cod] = EARLIER ( [Cod] ) ), [RA] ), "00" ) & "|" & FORMAT ( [OD], "000" ) & "|" & [Gr] ) )
+VAR Cus = DISTINCT ( SELECTCOLUMNS ( M, "Tipo", "Cuenta", "Base", [Cu], "Agrupacion", [Agr], "Grupo", [Gr], "Cuenta", [Cu],
+        "Clave", FORMAT ( MAXX ( FILTER ( RankAgr, [Cod] = EARLIER ( [Cod] ) ), [RA] ), "00" ) & "|" & FORMAT ( [OD], "000" ) & "|" & [Gr] & "|" & [Cu] ) )
+VAR Nombres = DISTINCT ( SELECTCOLUMNS ( Comparacion_A, "N", Comparacion_A[Vicerrectoria_Direccion] ) )
+VAR Nom = SELECTCOLUMNS ( Nombres, "Tipo", "Nombre", "Base", [N], "Agrupacion", "", "Grupo", "", "Cuenta", "", "Clave", "" )
+VAR Todas = UNION ( Nom, Agrs, Grs, Cus )
+VAR ConOrden = ADDCOLUMNS ( Todas, "Orden", VAR K = [Clave] RETURN IF ( K = "", 0, COUNTROWS ( FILTER ( Todas, [Clave] <> "" && [Clave] < K ) ) + 1 ) )
+VAR ConEtiqueta =
+    ADDCOLUMNS ( ConOrden, "Etiqueta",
+        VAR B = [Base] VAR O = [Orden] VAR K = [Clave]
+        RETURN B & REPT ( UNICHAR ( 8203 ), COUNTROWS ( FILTER ( ConOrden, [Base] = B && ( [Orden] < O || ( [Orden] = O && [Clave] < K ) ) ) ) ) )
+RETURN
+    SELECTCOLUMNS ( ConEtiqueta, "Tipo", [Tipo], "Base", [Base], "Etiqueta", [Etiqueta], "Agrupacion", [Agrupacion],
+        "Grupo", [Grupo], "Cuenta", [Cuenta], "Orden", [Orden] )
+
+//═══ TABLA CALCULADA · Abrir_Agrupacion ════════════════════════════════════════════
+Abrir_Agrupacion =
+VAR Cods = DISTINCT ( SELECTCOLUMNS ( Mapa_Cuenta_Directorio, "Cod", Mapa_Cuenta_Directorio[Agrupacion], "Agrupacion", Mapa_Cuenta_Directorio[Agrupacion_Directorio] ) )
+RETURN SELECTCOLUMNS ( Cods, "Agrupacion", [Agrupacion], "Orden", VAR C = [Cod] RETURN COUNTROWS ( FILTER ( Cods, [Cod] < C ) ) + 1 )
+
+//═══ TABLA CALCULADA · Abrir_Grupo ═════════════════════════════════════════════════
+Abrir_Grupo =
+DISTINCT ( SELECTCOLUMNS ( Mapa_Cuenta_Directorio, "Agrupacion", Mapa_Cuenta_Directorio[Agrupacion_Directorio], "Grupo", Mapa_Cuenta_Directorio[Grupo_Directorio] ) )
+
+//═══ TABLA CALCULADA · Abrir_Paso ══════════════════════════════════════════════════
+Abrir_Paso =
+UNION (
+    DISTINCT ( SELECTCOLUMNS ( FILTER ( Presupuesto_OPEX, Presupuesto_OPEX[Escenario] IN { "Estimación cierre 2026", "Presupuesto 2027" } ), "Paso", Presupuesto_OPEX[Vicerrectoria_Direccion], "Orden", Presupuesto_OPEX[Orden_VR] ) ),
+    ROW ( "Paso", "Otras unidades", "Orden", 99999 )
+)
+
+//═══ TABLA CALCULADA · Abrir_Detalle ═══════════════════════════════════════════════
+Abrir_Detalle =
+UNION (
+    DISTINCT ( SELECTCOLUMNS ( FILTER ( Presupuesto_OPEX, Presupuesto_OPEX[Escenario] IN { "Estimación cierre 2026", "Presupuesto 2027" } ), "Paso", Presupuesto_OPEX[Vicerrectoria_Direccion], "Detalle", Presupuesto_OPEX[Unidad_Presentacion] ) ),
+    DISTINCT ( SELECTCOLUMNS ( FILTER ( Presupuesto_OPEX, Presupuesto_OPEX[Escenario] IN { "Estimación cierre 2026", "Presupuesto 2027" } ), "Paso", "Otras unidades", "Detalle", Presupuesto_OPEX[Vicerrectoria_Direccion] ) )
+)
+
+//═══ COLUMNA CALCULADA en Presupuesto_OPEX ═════════════════════════════════════════
 CeCo_Etiqueta = Presupuesto_OPEX[CeCo] & IF ( ISBLANK ( RELATED ( Maestro_CeCo[CeCo_Desc] ) ), "", " · " & RELATED ( Maestro_CeCo[CeCo_Desc] ) )
 
 // Relaciones (todas muchos a uno, filtro simple):
-//   Presupuesto_OPEX[Escenario]      → Dim_Escenario[Escenario]
-//   Presupuesto_OPEX[Clave_Cuenta]   → Mapa_Cuenta_Directorio[Clave_Cuenta]
-//   Presupuesto_OPEX[CeCo]           → Maestro_CeCo[CeCo]
+//   Presupuesto_OPEX[Escenario] → Dim_Escenario[Escenario]
+//   Presupuesto_OPEX[CeCo] → Maestro_CeCo[CeCo]
 //   Directorio_Agrupacion[Escenario] → Dim_Escenario[Escenario]
+//   Presupuesto_OPEX[Clave_Cuenta] → Mapa_Cuenta_Directorio[Clave_Cuenta]
+//   Abrir_Grupo[Agrupacion] → Abrir_Agrupacion[Agrupacion]
+//   Abrir_Detalle[Paso] → Abrir_Paso[Paso]

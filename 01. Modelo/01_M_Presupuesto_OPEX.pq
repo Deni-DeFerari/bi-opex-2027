@@ -34,8 +34,9 @@ let
     SitioSharePoint = "https://duoccl0-my.sharepoint.com/personal/dsantisd_duoc_cl",
     RutaOPEX        = "Documents/Escritorio/Apoyo compras/01. BI OPEX CAPEX/BI OPEX/03. Fuentes",
 
-    // Se toma el archivo MÁS RECIENTE que coincida. La v.6 reemplaza a la v.5
-    // sin tocar la consulta: se deja el archivo en la carpeta y entra solo.
+    // Entre los archivos que coincidan se toma el de FECHA MÁS RECIENTE EN EL NOMBRE
+    // (dd.mm.aaaa). Los que no traen fecha van después, y a igual fecha manda la de
+    // modificación: volver a guardar un libro antiguo no lo convierte en el vigente.
     PatronOPEX      = "Presupuesto_IP",
     HojaDatos       = "BBDD VF",
 
@@ -49,7 +50,8 @@ let
 
     //═══ 2 · PROVISIONES CENTRALES · SE MANTIENEN A MANO ═══════════════════════
     // Las dos partidas que el directorio aprueba y que NO están en el libro.
-    // Montos en MM$, de la lámina 6 del deck "Primera discusión".
+    // Montos en MM$, de la lámina 6 del deck "Primera discusión", salvo Beca Materiales
+    // 2027, que se actualizó después (ver abajo).
     // Cuando llegue una versión nueva del presupuesto hay que actualizar estos
     // ocho números; la página de cuadratura avisa si quedaron viejos.
     ProvisionesCentrales = #table(
@@ -61,7 +63,7 @@ let
             {"Presupuesto 2026",       "Plan Estratégico", 5621},
             {"Estimación cierre 2026", "Beca Materiales",  1096},
             {"Estimación cierre 2026", "Plan Estratégico", 2735},
-            {"Presupuesto 2027",       "Beca Materiales",  4500},
+            {"Presupuesto 2027",       "Beca Materiales",  3800},  // 17-dic-2026: antes 4.500 (libro 15-12-2026)
             {"Presupuesto 2027",       "Plan Estratégico", 6000}
         }
     ),
@@ -102,7 +104,16 @@ let
         fil = (ent, esc, agr, cta, vals) => List.Transform(List.Positions(esc),
                   (i) => {ent, esc{i}, agr, cta, vals{i}}),
         filas = List.Combine({
-            fil(L, E4, "1-Ingresos", "03 - Subvenciones Estatales", {3243, 3448, 3448, 3525}),
+            // Lámina 4: ingresos del Liceo por subvención. La diferencia con el total
+            // de la lámina (3.243 · 3.448 · 3.448 · 3.525) queda como redondeo.
+            fil(L, E4, "1-Ingresos", "03.1 Subvención normal", {2095, 2228, 2228, 2257}),
+            fil(L, E4, "1-Ingresos", "03.2 Subvención SEP prioritario", {525, 538, 538, 540}),
+            fil(L, E4, "1-Ingresos", "03.3 Subvención SEP preferente", {104, 103, 103, 121}),
+            fil(L, E4, "1-Ingresos", "03.4 Subvención mantenimiento", {26, 31, 31, 32}),
+            fil(L, E4, "1-Ingresos", "03.5 Subvención pro retención", {51, 46, 46, 46}),
+            fil(L, E4, "1-Ingresos", "03.6 Reforma previsional", {4, 0, 0, 0}),
+            fil(L, E4, "1-Ingresos", "03.7 Remuneraciones", {437, 503, 503, 528}),
+            fil(L, E4, "1-Ingresos", "(Redondeo de la lámina)", {1, -1, -1, 1}),
             fil(L, E4, "2-Costo Docente", "01 - Sueldos", {791, 834, 834, 860}),
             fil(L, E4, "2-Costo Docente", "02 - Bono", {515, 567, 567, 646}),
             fil(L, E4, "2-Costo Docente", "03 - Asignación", {9, 0, 7, 11}),
@@ -218,11 +229,13 @@ let
             esEC  = libro and nmu = "VRA" and not esEsc and r[Segmento] = "EDUCACION CONTINUA",
             vr    =
                 if not libro then (if r[Es_Provision] then "Provisiones centrales" else r[Entidad])
-                else if esEsc then Record.FieldOrDefault(NombreEscuela, r[Macro], r[Macro])
+                else if esEsc then "Escuelas"
                 else if esEC then "Educación Continua"
+                else if nmu = "VREG" then (if r[Unidad] = "VREG_PS" then "VREG P&S" else "VREG IP")
                 else Record.FieldOrDefault(NombreVR, nmu, nmu),
             unid  =
                 if not libro then (if r[Es_Provision] then r[Grupo_Cuenta] else r[Entidad])
+                else if esEsc then Record.FieldOrDefault(NombreEscuela, r[Macro], r[Macro])
                 else if nmu = "SEDE" then (sede ?? Text.Proper(r[Division_Desc]))
                 else if r[Nueva_Unidad] = SinNueva then "Sin unidad asignada"
                 else r[Nueva_Unidad],
@@ -242,10 +255,11 @@ let
             Incluido_Lamina_Sede    = r[Sub_Unidad] <> "DDA_SDAD_BIBLIO_RFID",
             Orden_Entidad           = Record.FieldOrDefault(OrdenEntidad, r[Entidad], 9),
             Orden_Segmento          = Record.FieldOrDefault(OrdenSegmento, segP, 9),
-            Orden_VR                = if not libro then (if r[Es_Provision] then 50 else 60)
-                                      else if esEsc then Record.FieldOrDefault(OrdenEscuela, r[Macro], 22)
+            Orden_VR                = 10 * (if not libro then (if r[Es_Provision] then 50 else 60)
+                                      else if esEsc then 13
                                       else if esEC then 31
-                                      else Record.FieldOrDefault(OrdenVR, nmu, 40)
+                                      else Record.FieldOrDefault(OrdenVR, nmu, 40))
+                                                + (if libro and nmu = "VREG" and r[Unidad] = "VREG_PS" then 5 else 0)
         ],
 
     //═══ 3 · FUNCIONES AUXILIARES ══════════════════════════════════════════════
@@ -336,6 +350,18 @@ let
             else hit{0}[Content]
     ),
 
+    // Fecha escrita en el nombre del libro: dd.mm.aaaa o dd-mm-aaaa. Sin fecha, 01-01-1900.
+    fnFechaNombre = (nombre as text) as date =>
+        let
+            partes = List.Transform(Text.SplitAny(Text.Replace(nombre, "-", "."), "_ ()"), each Text.Split(_, ".")),
+            fechas = List.RemoveNulls(List.Transform(partes, (p) =>
+                         try (if List.Count(p) >= 3 and Text.Length(p{2}) = 4
+                              then #date(Number.FromText(p{2}), Number.FromText(p{1}), Number.FromText(p{0}))
+                              else null)
+                         otherwise null))
+        in
+            if List.IsEmpty(fechas) then #date(1900, 1, 1) else List.Max(fechas),
+
     Candidatos = Table.SelectRows(Carpeta, each
         Text.Contains(Text.Upper([Name]), Text.Upper(PatronOPEX))
         and (Text.EndsWith(Text.Lower([Name]), ".xlsx") or Text.EndsWith(Text.Lower([Name]), ".xlsb"))
@@ -348,7 +374,14 @@ let
                 "Hay aquí: " & Text.Combine(
                     List.Transform(List.FirstN(Carpeta[Name], 30), Text.From), "  |  ")
             )
-        else Table.Sort(Candidatos, {{"Date modified", Order.Descending}}){0},
+        else Table.Sort(
+            Table.AddColumn(Candidatos, "Fecha_Nombre", each fnFechaNombre([Name]), type date),
+            {{"Fecha_Nombre", Order.Descending}, {"Date modified", Order.Descending}}){0},
+
+    // Si otro libro se modificó después que el elegido, la página de control lo avisa:
+    // puede ser uno antiguo vuelto a guardar, o uno nuevo sin fecha en el nombre.
+    UltimoModificado = Table.Sort(Candidatos, {{"Date modified", Order.Descending}}){0}[Name],
+    LibroPosterior   = if UltimoModificado = Elegido[Name] then "" else UltimoModificado,
 
     //═══ 5 · LEER LA HOJA ══════════════════════════════════════════════════════
     Libro = Excel.Workbook(Elegido[Content], false, true),
@@ -438,7 +471,11 @@ let
             corr    = if esErr then Record.FieldOrDefault(DicCorr, Text.From(fila), null) else null,
             monto   = if corr <> null then corr[Suma_Monto] else if esErr then null else fnNumero(montoCr),
             ipc     = if corr <> null then corr[Monto_IPC] else if esErr then null else fnNumero(ipcCr),
-            factor  = fnNumero(Campo(f, "FACTOR IPC AJUSSTE")) ?? 0,
+            // Libro 15-12-2026: el factor viene como fracción (0,05 = 5 %) en casi todo 2027 y
+            // como porcentaje (4,3) en unas pocas filas; la v.5 lo traía como porcentaje.
+            // Se normaliza a porcentaje: un valor entre −1 y 1 (distinto de 0) es fracción.
+            factor  = let f0 = fnNumero(Campo(f, "FACTOR IPC AJUSSTE")) ?? 0
+                      in if f0 <> 0 and Number.Abs(f0) < 1 then f0 * 100 else f0,
 
             // Recálculo propio: la página de control demuestra que la columna del
             // archivo está bien, en vez de creerle.
@@ -536,15 +573,17 @@ let
         let
             esc   = List.First(List.Select(EscBuf, each _{2} = p[Escenario]), null),
             pesos = p[Monto_MM] * 1000000,
-            et    = "PROVISIONES CENTRALES"
+            et    = "PROVISIONES CENTRALES",
+            // Una agrupación por línea, como en la lámina 6.
+            agr   = if p[Concepto] = "Beca Materiales" then "5-Beca Materiales" else "6-Plan Estratégico"
         in
         [
             Anio = Number.FromText(esc{0}), Version = esc{1}, Escenario = esc{2},
             Orden_Escenario = esc{3}, Es_Escenario_Deck = true,
             Agrupacion_2 = "Egresos", Es_Egreso = true,
-            Agrupacion = "5-Provisiones Centrales", Grupo_Cuenta = p[Concepto],
+            Agrupacion = agr, Grupo_Cuenta = p[Concepto],
             Grupo_Cuenta_2 = p[Concepto],
-            Clave_Cuenta = "5-Provisiones Centrales | " & p[Concepto],
+            Clave_Cuenta = agr & " | " & p[Concepto],
             Segmento = et, Segmento_Dipres = et, Esquema = et,
             Macro_Unidad = et, Unidad = et, Sub_Unidad = p[Concepto],
             Nueva_Macro_Unidad = et, Nueva_Unidad = et, Macro = et,
@@ -557,8 +596,8 @@ let
             Signo_Invertido = false, Es_Error = false, Error_Texto = null,
             Es_Provision = true, Es_Corregido = false, Es_Presentado = false,
             Es_Linea_Libro = false, Entidad = "Instituto Profesional",
-            Origen_Dato = "Provisión central · lámina 6", Fila_Origen = null,
-            Archivo_Origen = "Provisiones centrales · carga manual · lámina 6"
+            Origen_Dato = "Provisión central · carga manual", Fila_Origen = null,
+            Archivo_Origen = "Provisiones centrales · carga manual"
         ]
     ),
 
@@ -656,7 +695,11 @@ let
         and Number.Abs([Monto_IPC] - [Monto_IPC_Calc]) > 1
         and Number.Abs([Monto_IPC] + [Monto_IPC_Calc]) > 1)),
 
-    Final = if Descuadres > 0 then
+    // Hasta 10 filas sueltas se cargan igual y quedan a la vista en la página de
+    // control (Control_Calidad_OPEX). Más que eso indica que cambió la regla.
+    // Libro 15-12-2026: 3 filas (VREG_PS 06 - Arriendos y 11 - Otros Gastos Generales,
+    // DIST_PAST 06 - Arriendos con 12 pesos).
+    Final = if Descuadres > 10 then
             error Error.Record(
                 "El ajuste por IPC no calza con la columna del archivo",
                 Text.From(Descuadres) & " filas donde MONTO + IPC no es "
@@ -665,6 +708,35 @@ let
                     & "cuenta 17 - Prov. Estimación Deudores Incobrables. Si aparecen "
                     & "otras, cambió la regla del ajuste y hay que revisarla antes de publicar."
             )
-        else GuardiaEsc
+        else GuardiaEsc,
+    #"Columnas con nombre cambiado" = Table.RenameColumns(Final,{{"Sociedad", "Sociedad."}, {"Entidad", "Sociedad"}}),
+
+    //═══ 10 · CASCADA DE LA VARIACIÓN POR UNIDAD (CIERRE 2026 → PRESUPUESTO 2027) ═══
+    // Instituto Profesional: las unidades que suman el 80 % de la variación absoluta
+    // del resultado (de mayor a menor) son pasos propios; las demás van a "Otras
+    // unidades". Liceo, Fundación y P&S son un paso cada una. Se calcula al
+    // actualizar, sin filtros.
+    EscCascada  = {"Estimación cierre 2026", "Presupuesto 2027"},
+    IPCascada   = Table.Buffer(Table.SelectRows(#"Columnas con nombre cambiado", each
+                      [Sociedad] = "Instituto Profesional" and List.Contains(EscCascada, [Escenario]))),
+    DeltaVR     = Table.Group(IPCascada, {"Vicerrectoria_Direccion"}, {{"D", each List.Sum(List.Transform(Table.ToRecords(_),
+                      (r) => (if r[Escenario] = "Presupuesto 2027" then 1 else -1) * (r[Monto_Resultado] ?? 0))), type number}}),
+    DeltaOrden  = Table.ToRecords(Table.Sort(Table.AddColumn(DeltaVR, "A", each Number.Abs([D]), type number), {{"A", Order.Descending}})),
+    TotalAbs    = List.Sum(List.Transform(DeltaOrden, each [A])),
+    Pareto      = List.Accumulate(DeltaOrden, [acum = 0, sel = {}], (st, r) =>
+                      if st[acum] < 0.8 * TotalAbs then [acum = st[acum] + r[A], sel = st[sel] & {r[Vicerrectoria_Direccion]}] else st)[sel],
+    OrdenPareto = Record.FromList(List.Positions(Pareto), Pareto),
+    ConCascada  = Table.AddColumn(#"Columnas con nombre cambiado", "Cascada", (r) =>
+        let
+            vr   = r[Vicerrectoria_Direccion],
+            ip   = r[Sociedad] = "Instituto Profesional",
+            paso = if not ip then r[Sociedad] else if List.Contains(Pareto, vr) then vr else "Otras unidades",
+            det  = if paso = "Otras unidades" then vr else r[Unidad_Presentacion],
+            ord  = if not ip then 95 else if paso = "Otras unidades" then 90 else Record.Field(OrdenPareto, paso) + 1
+        in [Paso_Cascada = paso, Detalle_Cascada = det, Orden_Paso_Cascada = ord]),
+    Expandida   = Table.ExpandRecordColumn(ConCascada, "Cascada", {"Paso_Cascada", "Detalle_Cascada", "Orden_Paso_Cascada"}),
+    ConTipos    = Table.TransformColumnTypes(Expandida, {{"Paso_Cascada", type text}, {"Detalle_Cascada", type text},
+                      {"Orden_Paso_Cascada", Int64.Type}}),
+    ConAviso    = Table.AddColumn(ConTipos, "Libro_Modificado_Despues", each LibroPosterior, type text)
 in
-    Final
+    ConAviso

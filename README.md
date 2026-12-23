@@ -17,7 +17,7 @@ BI OPEX 2027.SemanticModel/        modelo TMDL: tablas, consultas M, medidas DAX
 01. Modelo/                        copias de lectura: consultas M (.pq) y DAX (.dax)
 02. Documentacion/                 Entrega_v5.md: páginas, cuadratura, criterios y pendientes
 03. Fuentes/                       libro BBDD Directorio 2027 y presentaciones al directorio (IP, Fundación y Liceo)
-04. Formato/                       gen_fondos_opex.py (fondos de página) y scripts de cascadas
+04. Formato/                       gen_fondos_opex.py (fondos), gen_copias_modelo.py (regenera 01. Modelo) y scripts de cascadas
 _respaldo_antes_*/                 copias del informe o modelo antes de cada cambio grande
 ```
 
@@ -34,13 +34,13 @@ La subcarpeta `modelo 1` (primera versión) no se incluye: está solo en la nube
 | 5 | Liceo, Fundación y P&S | Detalle por cuenta |
 | 6 | Detalle de partidas | Drill-through a nivel de línea |
 | 7 | Conciliación y control | Cuadratura con la lámina 6 y control de calidad |
-| 8 | Diagnóstico Python | Visuales Python de prueba para las cascadas (página de apoyo) |
+| 8 | Diagnóstico Python | Visuales Python de prueba para las cascadas (página de apoyo, oculta para los lectores) |
 
 ## Modelo y fuentes
 
 | Tabla | Origen |
 |---|---|
-| `Presupuesto_OPEX` | Libro «BBDD Directorio - Consejo 2027 Presupuesto IP v.X.xlsx» más reciente de la carpeta de fuentes en el OneDrive (`SharePoint.Contents`, sitio personal), más las cifras de Liceo, Fundación y P&S de su presentación |
+| `Presupuesto_OPEX` | Libro «… Presupuesto_IP …» con la fecha más reciente en el nombre, de la carpeta de fuentes en el OneDrive (`SharePoint.Contents`, sitio personal), más las cifras de Liceo, Fundación y P&S de su presentación |
 | `Maestro_CeCo` | Maestro de centros de costo en el sitio SharePoint `vreg-daff` (otra credencial la primera vez) |
 | `Lineas_Resultado`, `Directorio_Agrupacion`, `Mapa_Cuenta_Directorio` | Estructura de las láminas del directorio |
 | `Control_Calidad_OPEX`, `Diferencias_Directorio` | Cuadratura y diferencias con lo presentado |
@@ -52,19 +52,19 @@ Los criterios de negocio (Rectoría con #REF!, provisiones centrales, láminas d
 ## Cómo abrirlo
 
 1. Abrir `BI OPEX 2027.pbip` en Power BI Desktop y pulsar **Actualizar**. La primera vez pide credenciales del OneDrive (libro del presupuesto) y del sitio `vreg-daff` (maestro de CeCo), con la cuenta Duoc.
-2. Para una versión nueva del libro, dejarla en la carpeta de fuentes: el BI toma la más reciente.
+2. Para una versión nueva del libro, dejarla en la carpeta de fuentes **con la fecha en el nombre** (`dd.mm.aaaa`): el BI toma la de fecha más reciente. El libro cargado aparece en el título de la página Conciliación y control, y el chequeo 51 avisa si otro libro se modificó después.
 
 ## Forma de trabajo
 
 1. Antes de un cambio grande, respaldar el informe o el modelo en una carpeta `_respaldo_antes_<cambio>`.
 2. Hacer los cambios en `BI OPEX 2027.Report` / `BI OPEX 2027.SemanticModel` (o desde Power BI Desktop y guardar).
 3. Cerrar Power BI **sin guardar** antes de aplicar cambios hechos fuera de Power BI a los archivos, y volver a abrir.
-4. Anotar la versión y los criterios en `02. Documentacion`.
+4. Ejecutar `python "04. Formato/gen_copias_modelo.py"` para poner al día `01. Modelo`, y anotar la versión y los criterios en `02. Documentacion`.
 5. Subir a este repositorio el espejo de la carpeta.
 
 ## Pendientes en el origen
 
-1. Reparar las 8 celdas #REF! de Rectoría en el libro.
+1. ~~Reparar las 8 celdas #REF! de Rectoría en el libro.~~ Reparadas en el libro del 15-12-2026.
 2. Incorporar al libro la base de Liceo, Fundación y P&S.
 3. Confirmar si Beca Materiales y Plan Estratégico entran al libro.
 4. Aclarar la regla de la lámina 21 (VREG).

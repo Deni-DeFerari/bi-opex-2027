@@ -571,6 +571,17 @@ table Presupuesto_OPEX
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Nombre de otro libro de la carpeta modificado después que el cargado; vacío si no hay.
+	column Libro_Modificado_Despues
+		dataType: string
+		isHidden
+		displayFolder: Trazabilidad
+		lineageTag: 4cc1b492-9bc4-5346-b4de-302140d44fa2
+		summarizeBy: none
+		sourceColumn: Libro_Modificado_Despues
+
+		annotation SummarizationSetBy = Automatic
+
 	partition Presupuesto_OPEX = m
 		mode: import
 		source =
@@ -607,8 +618,9 @@ table Presupuesto_OPEX
 				    SitioSharePoint = "https://duoccl0-my.sharepoint.com/personal/dsantisd_duoc_cl",
 				    RutaOPEX        = "Documents/Escritorio/Apoyo compras/01. BI OPEX CAPEX/BI OPEX/03. Fuentes",
 				
-				    // Se toma el archivo MÁS RECIENTE que coincida. La v.6 reemplaza a la v.5
-				    // sin tocar la consulta: se deja el archivo en la carpeta y entra solo.
+				    // Entre los archivos que coincidan se toma el de FECHA MÁS RECIENTE EN EL NOMBRE
+				    // (dd.mm.aaaa). Los que no traen fecha van después, y a igual fecha manda la de
+				    // modificación: volver a guardar un libro antiguo no lo convierte en el vigente.
 				    PatronOPEX      = "Presupuesto_IP",
 				    HojaDatos       = "BBDD VF",
 				
@@ -622,7 +634,8 @@ table Presupuesto_OPEX
 				
 				    //═══ 2 · PROVISIONES CENTRALES · SE MANTIENEN A MANO ═══════════════════════
 				    // Las dos partidas que el directorio aprueba y que NO están en el libro.
-				    // Montos en MM$, de la lámina 6 del deck "Primera discusión".
+				    // Montos en MM$, de la lámina 6 del deck "Primera discusión", salvo Beca Materiales
+				    // 2027, que se actualizó después (ver abajo).
 				    // Cuando llegue una versión nueva del presupuesto hay que actualizar estos
 				    // ocho números; la página de cuadratura avisa si quedaron viejos.
 				    ProvisionesCentrales = #table(
@@ -921,6 +934,18 @@ table Presupuesto_OPEX
 				            else hit{0}[Content]
 				    ),
 				
+				    // Fecha escrita en el nombre del libro: dd.mm.aaaa o dd-mm-aaaa. Sin fecha, 01-01-1900.
+				    fnFechaNombre = (nombre as text) as date =>
+				        let
+				            partes = List.Transform(Text.SplitAny(Text.Replace(nombre, "-", "."), "_ ()"), each Text.Split(_, ".")),
+				            fechas = List.RemoveNulls(List.Transform(partes, (p) =>
+				                         try (if List.Count(p) >= 3 and Text.Length(p{2}) = 4
+				                              then #date(Number.FromText(p{2}), Number.FromText(p{1}), Number.FromText(p{0}))
+				                              else null)
+				                         otherwise null))
+				        in
+				            if List.IsEmpty(fechas) then #date(1900, 1, 1) else List.Max(fechas),
+				
 				    Candidatos = Table.SelectRows(Carpeta, each
 				        Text.Contains(Text.Upper([Name]), Text.Upper(PatronOPEX))
 				        and (Text.EndsWith(Text.Lower([Name]), ".xlsx") or Text.EndsWith(Text.Lower([Name]), ".xlsb"))
@@ -933,7 +958,14 @@ table Presupuesto_OPEX
 				                "Hay aquí: " & Text.Combine(
 				                    List.Transform(List.FirstN(Carpeta[Name], 30), Text.From), "  |  ")
 				            )
-				        else Table.Sort(Candidatos, {{"Date modified", Order.Descending}}){0},
+				        else Table.Sort(
+				            Table.AddColumn(Candidatos, "Fecha_Nombre", each fnFechaNombre([Name]), type date),
+				            {{"Fecha_Nombre", Order.Descending}, {"Date modified", Order.Descending}}){0},
+				
+				    // Si otro libro se modificó después que el elegido, la página de control lo avisa:
+				    // puede ser uno antiguo vuelto a guardar, o uno nuevo sin fecha en el nombre.
+				    UltimoModificado = Table.Sort(Candidatos, {{"Date modified", Order.Descending}}){0}[Name],
+				    LibroPosterior   = if UltimoModificado = Elegido[Name] then "" else UltimoModificado,
 				
 				    //═══ 5 · LEER LA HOJA ══════════════════════════════════════════════════════
 				    Libro = Excel.Workbook(Elegido[Content], false, true),
@@ -1148,8 +1180,8 @@ table Presupuesto_OPEX
 				            Signo_Invertido = false, Es_Error = false, Error_Texto = null,
 				            Es_Provision = true, Es_Corregido = false, Es_Presentado = false,
 				            Es_Linea_Libro = false, Entidad = "Instituto Profesional",
-				            Origen_Dato = "Provisión central · lámina 6", Fila_Origen = null,
-				            Archivo_Origen = "Provisiones centrales · carga manual · lámina 6"
+				            Origen_Dato = "Provisión central · carga manual", Fila_Origen = null,
+				            Archivo_Origen = "Provisiones centrales · carga manual"
 				        ]
 				    ),
 				
@@ -1288,9 +1320,10 @@ table Presupuesto_OPEX
 				        in [Paso_Cascada = paso, Detalle_Cascada = det, Orden_Paso_Cascada = ord]),
 				    Expandida   = Table.ExpandRecordColumn(ConCascada, "Cascada", {"Paso_Cascada", "Detalle_Cascada", "Orden_Paso_Cascada"}),
 				    ConTipos    = Table.TransformColumnTypes(Expandida, {{"Paso_Cascada", type text}, {"Detalle_Cascada", type text},
-				                      {"Orden_Paso_Cascada", Int64.Type}})
+				                      {"Orden_Paso_Cascada", Int64.Type}}),
+				    ConAviso    = Table.AddColumn(ConTipos, "Libro_Modificado_Despues", each LibroPosterior, type text)
 				in
-				    ConTipos
+				    ConAviso
 
 	annotation PBI_NavigationStepName = Navegación
 

@@ -74,8 +74,8 @@ table Diferencias_Directorio
 		mode: import
 		source =
 				// Diferencias entre la base y lo presentado al directorio, nombradas y medidas.
-				// Las tres primeras explican por qué el libro solo no alcanza el total de la
-				// lámina 6; las tres siguientes son láminas que no siguen a su propia base.
+				// Las primeras explican por qué el libro solo no alcanza el total de la lámina 6;
+				// las tres últimas son láminas que no calzan con la base cargada.
 				// MM$ con el signo de la presentación. Se recalcula en cada actualización.
 				VAR IP = "Instituto Profesional"
 				VAR Esc = "Presupuesto 2027"
@@ -124,7 +124,23 @@ table Diferencias_Directorio
 				                && Presupuesto_OPEX[Vicerrectoria_Direccion] = "VREG P&S" ),
 				        Presupuesto_OPEX[Monto_Resultado]
 				    ) / fnMM
-				RETURN
+				VAR lamBeca =
+				    SUMX (
+				        FILTER ( Directorio_Agrupacion,
+				            Directorio_Agrupacion[Escenario] = Esc && Directorio_Agrupacion[Linea] = "Beca Materiales" ),
+				        Directorio_Agrupacion[Monto_MM]
+				    )
+				VAR lamPlan =
+				    SUMX (
+				        FILTER ( Directorio_Agrupacion,
+				            Directorio_Agrupacion[Escenario] = Esc && Directorio_Agrupacion[Linea] = "Plan Estratégico" ),
+				        Directorio_Agrupacion[Monto_MM]
+				    )
+				// Hasta 2 MM$ es redondeo o error de la propia lámina; más que eso, cambió el libro.
+				VAR Tol = 2
+				VAR Post = "Libro posterior a la lámina"
+				VAR DetPost = "El libro cargado cambió después de la presentación."
+				VAR Filas =
 				    UNION (
 				        ROW ("Orden", 4, "Diferencia", "Lámina 10 · Ingresos Estimación cierre 2026",
 				              "Monto_Lamina", 306610.0, "Monto_BI", ing26, "Monto_MM", ing26 - 306610.0,
@@ -135,22 +151,26 @@ table Diferencias_Directorio
 				              "Estado", "Corregida con la tabla dinámica TD VR",
 				              "Detalle", FORMAT ( nCorr, "0" ) & " celdas #REF! en el libro (CeCo 1). Reparar en el origen." ),
 				        ROW ("Orden", 2, "Diferencia", "Beca Materiales 2027",
-				              "Monto_Lamina", BLANK (), "Monto_BI", beca, "Monto_MM", BLANK (),
+				              "Monto_Lamina", lamBeca, "Monto_BI", beca, "Monto_MM", beca - lamBeca,
 				              "Estado", "Carga manual",
-				              "Detalle", "Fuera del libro. Monto de la lámina 6." ),
+				              "Detalle", "Fuera del libro. " & IF ( ABS ( beca - lamBeca ) < 1, "Monto de la lámina 6.", "Monto actualizado después de la lámina 6." ) ),
 				        ROW ("Orden", 3, "Diferencia", "Plan Estratégico 2027",
-				              "Monto_Lamina", BLANK (), "Monto_BI", plan, "Monto_MM", BLANK (),
+				              "Monto_Lamina", lamPlan, "Monto_BI", plan, "Monto_MM", plan - lamPlan,
 				              "Estado", "Carga manual",
-				              "Detalle", "Fuera del libro. Monto de la lámina 6." ),
+				              "Detalle", "Fuera del libro. " & IF ( ABS ( plan - lamPlan ) < 1, "Monto de la lámina 6.", "Monto actualizado después de la lámina 6." ) ),
 				        ROW ("Orden", 5, "Diferencia", "Lámina 12 · Costo Docente 2027",
 				              "Monto_Lamina", -94035.0, "Monto_BI", cd27, "Monto_MM", cd27 + 94035.0,
-				              "Estado", "Error de la lámina",
-				              "Detalle", "El detalle de la lámina suma 94.032; la tabla dinámica, 94.034." ),
+				              "Estado", IF ( ABS ( cd27 + 94035.0 ) <= Tol, "Error de la lámina", Post ),
+				              "Detalle", IF ( ABS ( cd27 + 94035.0 ) <= Tol, "El detalle de la lámina suma 94.032; la tabla dinámica, 94.034.", DetPost ) ),
 				        ROW ("Orden", 6, "Diferencia", "Lámina 21 · Resultado VREG P&S 2027",
 				              "Monto_Lamina", 416.0, "Monto_BI", vreg27, "Monto_MM", vreg27 - 416.0,
-				              "Estado", "Explicada",
-				              "Detalle", "La lámina 21 muestra VREG P&S (unidad VREG_PS). Su Costo Planta es de toda la VREG y en el BI está en VREG IP." )
+				              "Estado", IF ( ABS ( vreg27 - 416.0 ) <= Tol, "Explicada", Post ),
+				              "Detalle", IF ( ABS ( vreg27 - 416.0 ) <= Tol, "", DetPost & " " )
+				                  & "La lámina 21 muestra VREG P&S (unidad VREG_PS). Su Costo Planta es de toda la VREG y en el BI está en VREG IP." )
 				    )
+				// Rectoría solo se muestra mientras el libro traiga celdas #REF! corregidas.
+				RETURN
+				    FILTER ( Filas, [Orden] <> 1 || nCorr > 0 )
 
 	annotation PBI_Id = a3c9ed8a804852c1b467d216d6a9a9ec
 

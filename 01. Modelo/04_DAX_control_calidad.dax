@@ -57,7 +57,7 @@ VAR TablaEsc =
             SUMX (
                 FILTER ( Presupuesto_OPEX,
                     Presupuesto_OPEX[Escenario] = Dim_Escenario[Escenario]
-                        && Presupuesto_OPEX[Entidad] = "Instituto Profesional"
+                        && Presupuesto_OPEX[Sociedad] = "Instituto Profesional"
                         && Presupuesto_OPEX[Es_Egreso] ),
                 Presupuesto_OPEX[Monto_IPC] )
             + SUMX (
@@ -69,7 +69,7 @@ VAR TablaEsc =
             SUMX (
                 FILTER ( Presupuesto_OPEX,
                     Presupuesto_OPEX[Escenario] = Dim_Escenario[Escenario]
-                        && Presupuesto_OPEX[Entidad] = "Instituto Profesional"
+                        && Presupuesto_OPEX[Sociedad] = "Instituto Profesional"
                         && NOT Presupuesto_OPEX[Es_Egreso] ),
                 Presupuesto_OPEX[Monto_IPC] )
             - SUMX (
@@ -191,11 +191,14 @@ VAR nCombinaciones27 =
             Presupuesto_OPEX[Nueva_Unidad], Presupuesto_OPEX[Macro],
             Presupuesto_OPEX[CeCo], Presupuesto_OPEX[CeCo_Crudo],
             Presupuesto_OPEX[Tipo_CeCo], Presupuesto_OPEX[Division],
-            Presupuesto_OPEX[Division_Desc], Presupuesto_OPEX[Sociedad],
+            Presupuesto_OPEX[Division_Desc], Presupuesto_OPEX[Sociedad.],
             Presupuesto_OPEX[Entrega], Presupuesto_OPEX[Vers_Entrega]
         )
     )
 VAR fRepetidas27 = f27 - nCombinaciones27
+
+// Otro libro de la carpeta modificado después que el cargado (vacío = no hay).
+VAR LibroPosterior = MAXX ( TLib, Presupuesto_OPEX[Libro_Modificado_Despues] )
 
 VAR fmtPct = SUBSTITUTE ( FORMAT ( DIVIDE ( fSinNueva27, f27 ), "0.0 %", "en-US" ), ".", "," )
 VAR fmtCob = SUBSTITUTE ( FORMAT ( Cob27, "0.0 %", "en-US" ), ".", "," )
@@ -231,7 +234,8 @@ VAR Plantilla =
             { 47, "47", "Líneas 2027 sin responsable de entrega",             "Chequeo" },
             { 48, "48", "Líneas fuera de los cuatro escenarios",              "Chequeo" },
             { 49, "49", "Líneas 2027 con CeCo sin nombre en el maestro SAP",  "Chequeo" },
-            { 50, "50", "Líneas 2027 idénticas a otra salvo la fila",         "Chequeo" }
+            { 50, "50", "Líneas 2027 idénticas a otra salvo la fila",         "Chequeo" },
+            { 51, "51", "Libro modificado después del cargado",               "Chequeo" }
         }
     )
 
@@ -246,6 +250,7 @@ VAR ConDatos =
                 "40", fErr, "41", fSigno, "42", fSinMapa, "43", fSinCeCo27,
                 "44", fPorDefinir27, "45", fSinSub27, "46", fSinNueva27,
                 "47", fSinEntrega27, "48", fFueraDeck, "49", fSinDesc27, "50", fRepetidas27,
+                "51", IF ( LibroPosterior <> "", 1 ),
                 BLANK () ),
         "Monto_CLP",
             SWITCH ( [Codigo],
@@ -275,14 +280,15 @@ VAR ConDatos =
                 "48", IF ( fFueraDeck = 0, "OK", "REVISAR" ),
                 "49", IF ( fSinDesc27 = 0, "OK", "AVISO" ),
                 "50", IF ( fRepetidas27 = 0, "OK", "AVISO" ),
+                "51", IF ( LibroPosterior = "", "OK", "AVISO" ),
                 "ℹ️" ),
         "Detalle",
             SWITCH ( [Codigo],
-                "01", REFD & " El archivo v.5 trae 41.318 líneas en tres años. No incluye las provisiones centrales.",
+                "01", REFD & " No incluye las provisiones centrales.",
                 "02", REFD,
-                "03", REFD & " Monto + IPC de las líneas de egreso. Incluye las 8 líneas de Rectoría tomadas de la tabla dinámica TD VR.",
-                "04", REFD & " Con la v.5: $318.516.026.357.",
-                "05", "Beca Materiales y Plan Estratégico. No están en ninguna hoja del libro: se cargan a mano en la consulta Presupuesto_OPEX, con los montos de la lámina 6.",
+                "03", REFD & " Monto + IPC de las líneas de egreso." & IF ( fCorr > 0, " Incluye " & FORMAT ( fCorr, "0" ) & " líneas tomadas de la tabla dinámica TD VR." ),
+                "04", REFD & " Monto + IPC de las líneas de ingreso.",
+                "05", "Beca Materiales y Plan Estratégico. No están en ninguna hoja del libro: se cargan a mano en la consulta Presupuesto_OPEX.",
                 "06", REFD & " Lámina 6 del deck de primera discusión, en MM$.",
                 "07", fmtCob & " de los egresos aprobados por el directorio está en el libro. El resto son las provisiones centrales.",
                 "08", REFD & " Se esperan 3: Cierre, Presupuesto y Forecast. El origen trae 'Forecast' y 'FORECAST'; la carga las unifica.",
@@ -300,7 +306,7 @@ VAR ConDatos =
                         "Algún escenario anterior dejó de cuadrar en ingresos." ),
                 "25", IF ( fIpc = 0,
                         OKD & " Monto + IPC = Suma de Monto × (1 + factor/100) en todas las líneas numéricas.",
-                        "Cambió la regla del ajuste por IPC." ),
+                        FORMAT ( fIpc, "0" ) & " líneas donde MONTO + IPC no es Suma de Monto × (1 + factor/100). El BI usa MONTO + IPC. Corresponde revisarlas en el libro; si son más de 10, la carga se detiene." ),
                 "40", IF ( fErr = 0, OKD,
                         IF ( fErr = fCorr,
                             "Celdas con #REF! en " & UnidadesErr & ". El monto se toma de la tabla dinámica TD VR, que es lo presentado. Corresponde repararlas en el libro.",
@@ -327,6 +333,9 @@ VAR ConDatos =
                             FORMAT ( nCeCoSinDesc27, "0" ) & " centros de costo de 2027 no están en el maestro SAP vigente: se muestran solo con su número." ) ),
                 "50", IF ( fRepetidas27 = 0, OKD,
                         "Comparten todas las columnas con otra línea, Entrega incluida, y solo las distingue su fila en el Excel. Son líneas distintas y se suman: el detalle las muestra por Fila_Origen." ),
+                "51", IF ( LibroPosterior = "", OKD,
+                        "En la carpeta hay un libro modificado después del cargado: " & LibroPosterior
+                            & ". Si es la versión nueva, debe llevar la fecha (dd.mm.aaaa) en el nombre." ),
                 "" )
     )
 
