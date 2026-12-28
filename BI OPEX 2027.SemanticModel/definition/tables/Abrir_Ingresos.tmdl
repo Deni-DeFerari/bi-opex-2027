@@ -25,6 +25,5 @@ table Abrir_Ingresos
 
 	partition Abrir_Ingresos = calculated
 		mode: import
-		source =
-				DATATABLE ( "Vista", STRING, "Orden", INTEGER, { { "Cuenta", 1 }, { "Unidad", 2 }, { "Variables", 3 }, { "Arancel teórico", 4 } } )
+		source = DATATABLE ( "Vista", STRING, "Orden", INTEGER, { { "Cuenta", 1 }, { "Unidad", 2 }, { "Variables", 3 }, { "Arancel teórico", 4 } } )
 

@@ -105,6 +105,11 @@
           "type": "Image"
         },
         {
+          "name": "fondo_09.png",
+          "path": "fondo_09.png",
+          "type": "Image"
+        },
+        {
           "name": "icono_filtro.png",
           "path": "icono_filtro.png",
           "type": "Image"
