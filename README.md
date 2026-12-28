@@ -35,7 +35,7 @@ La subcarpeta `modelo 1` (primera versión) no se incluye: está solo en la nube
 | 6 | Liceo, Fundación y P&S | Detalle por cuenta |
 | 7 | Detalle de partidas | Drill-through a nivel de línea |
 | 8 | Conciliación y control | Cuadratura con la lámina 6 y control de calidad |
-| 9 | Diagnóstico Python | Visuales Python de prueba para las cascadas (página de apoyo, oculta para los lectores) |
+| 9 | Guía de presentación | Página oculta para quien presenta: mensajes clave, recorrido, metodología, preguntas y control. Los montos se recalculan al actualizar |
 
 ## Modelo y fuentes
 
@@ -47,6 +47,7 @@ La subcarpeta `modelo 1` (primera versión) no se incluye: está solo en la nube
 | `Control_Calidad_OPEX`, `Diferencias_Directorio` | Cuadratura y diferencias con lo presentado |
 | `Dim_Escenario`, `Comparacion_A/B`, `Eje_Comparacion`, `Cascada_Pasos`, `Abrir_*`, `Tipo_Valor` | Tablas auxiliares de escenarios, comparaciones, cascadas y aperturas |
 | `Cascada_Eje`, `Base_Comparacion`, `Abrir_Ingresos`, `Abrir_Egresos` | Barras y selectores de la página Ingresos y egresos. `Cascada_Eje` guarda a mano las cifras de «Ingresos 2026 a 2027» (variables y arancel teórico), que no están en el libro |
+| `Guia_Presentacion` | Textos de la página oculta Guía de presentación (se editan en la tabla) |
 | `_Medidas` | Medidas DAX |
 
 Los criterios de negocio (Rectoría con #REF!, provisiones centrales, láminas de sede sin RFID, filas sin lámina, etc.) y las diferencias aceptadas con lo presentado están en `Entrega_v5.md`.
@@ -69,7 +70,7 @@ Los criterios de negocio (Rectoría con #REF!, provisiones centrales, láminas d
 1. ~~Reparar las 8 celdas #REF! de Rectoría en el libro.~~ Reparadas en el libro del 15-12-2026.
 2. Incorporar al libro la base de Liceo, Fundación y P&S.
 3. Confirmar si Beca Materiales y Plan Estratégico entran al libro.
-4. Aclarar la regla de la lámina 21 (VREG).
+4. Confirmar con Presupuestos por qué la lámina 21 (VREG) no incluye los ingresos ni el arriendo Fundación de 2026.
 5. Completar NUEVA UNIDAD y Macro Unidad en Estimación cierre 2026.
 
 ## Proyectos relacionados

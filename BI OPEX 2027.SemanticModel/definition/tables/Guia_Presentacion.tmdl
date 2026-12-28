@@ -1,0 +1,148 @@
+/// Textos de la página oculta «Guía de presentación». Los montos se recalculan al actualizar.
+table Guia_Presentacion
+	lineageTag: 17f49f70-8881-5f24-9da5-31bfddd20673
+
+	column Seccion
+		dataType: string
+		lineageTag: 0c851989-c838-53a0-82e6-394fdf03b5e5
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Seccion]
+		sortByColumn: Orden_Seccion
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden_Seccion
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6789e7bc-bcf4-5391-8824-0e5fe57c88ae
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden_Seccion]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3f9af546-72cf-5715-9cc3-cf0b7044c7de
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tema
+		dataType: string
+		lineageTag: a4efde00-760d-5679-8bfa-4bb31a9d1508
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Tema]
+		sortByColumn: Orden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Contenido
+		dataType: string
+		lineageTag: 7e64d6a1-9a86-5e24-a2be-d7b7f490f85c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Contenido]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Pagina
+		dataType: string
+		lineageTag: 74a9a5fb-6475-5574-ae20-931a9f8d7830
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Pagina]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Guia_Presentacion = calculated
+		mode: import
+		source =
+				// Guía de la página oculta. Los montos se calculan al actualizar; los textos se mantienen aquí.
+				VAR IP = TREATAS ( { "Instituto Profesional" }, Presupuesto_OPEX[Sociedad] )
+				VAR ResBase = CALCULATE ( [Tarjeta Resultado Base], IP )
+				VAR Res27 = CALCULATE ( [Tarjeta Resultado Ppto 2027], IP )
+				VAR VarRes = CALCULATE ( [Tarjeta Variación Resultado], IP )
+				VAR ResP26 = CALCULATE ( [Tarjeta Resultado Base], Base_Comparacion[Base] = "Ppto 2026", IP )
+				VAR VarP26 = CALCULATE ( [Tarjeta Variación Resultado], Base_Comparacion[Base] = "Ppto 2026", IP )
+				VAR Razon = CALCULATE ( [Tarjeta Egreso por Ingreso], IP )
+				VAR TitI = CALCULATE ( [Título Cascada Ingresos], IP )
+				VAR LecI = CALCULATE ( [Lectura Cascada Ingresos], IP )
+				VAR TitE = CALCULATE ( [Título Cascada Egresos], IP )
+				VAR LecE = CALCULATE ( [Lectura Cascada Egresos], IP )
+				VAR LecEC = CALCULATE ( [Lectura Cascada Egresos], Abrir_Egresos[Vista] = "Cuenta", IP )
+				VAR LecEU = CALCULATE ( [Lectura Cascada Egresos], Abrir_Egresos[Vista] = "Unidad", IP )
+				VAR DI = CALCULATE ( [Cas Var], Cascada_Eje[Lado] = "Ingreso", IP )
+				VAR DE = CALCULATE ( [Cas Var], Cascada_Eje[Lado] = "Egreso", IP )
+				VAR I1 = CALCULATE ( [Cas Monto 2027], Cascada_Eje[Lado] = "Ingreso", IP )
+				VAR E1 = CALCULATE ( [Cas Monto 2027], Cascada_Eje[Lado] = "Egreso", IP )
+				VAR I0 = CALCULATE ( [Cas Monto Base], Cascada_Eje[Lado] = "Ingreso", IP )
+				VAR Beca = - CALCULATE ( [Egresos MM], Dim_Escenario[Escenario] = "Presupuesto 2027", Mapa_Cuenta_Directorio[Agrupacion_Directorio] = "Beca Materiales", IP )
+				VAR Plan = - CALCULATE ( [Egresos MM], Dim_Escenario[Escenario] = "Presupuesto 2027", Mapa_Cuenta_Directorio[Agrupacion_Directorio] = "Plan Estratégico", IP )
+				VAR L6 = FILTER ( Directorio_Agrupacion, Directorio_Agrupacion[Escenario] = "Presupuesto 2027" )
+				VAR L6R = SUMX ( FILTER ( L6, Directorio_Agrupacion[Linea] = "Resultado Operacional" ), Directorio_Agrupacion[Monto_MM] )
+				VAR L6I = SUMX ( FILTER ( L6, Directorio_Agrupacion[Linea] = "Ingresos de Operación" ), Directorio_Agrupacion[Monto_MM] )
+				VAR L6E = - SUMX ( FILTER ( L6, Directorio_Agrupacion[Linea] = "Total Gastos Operacionales" ), Directorio_Agrupacion[Monto_MM] )
+				VAR FC = MAXX ( FILTER ( Cascada_Eje, Cascada_Eje[Clave] = "Forecast 2026" ), Cascada_Eje[Monto] )
+				VAR AR = MAXX ( FILTER ( Cascada_Eje, Cascada_Eje[Vista] = "Arancel teórico" && Cascada_Eje[Clave] = "Aranceles 2027" ), Cascada_Eje[Monto] )
+				VAR AI = SUMX ( FILTER ( Cascada_Eje, Cascada_Eje[Vista] = "Arancel teórico" && Cascada_Eje[Clave] = "Provisión incobrables" ), Cascada_Eje[Monto] )
+				VAR AC = SUMX ( FILTER ( Cascada_Eje, Cascada_Eje[Vista] = "Arancel teórico" && Cascada_Eje[Clave] = "Ingresos ed. continua" ), Cascada_Eje[Monto] )
+				VAR AO = SUMX ( FILTER ( Cascada_Eje, Cascada_Eje[Vista] = "Arancel teórico" && Cascada_Eje[Clave] = "Otros ingresos servicios" ), Cascada_Eje[Monto] )
+				VAR Rev = FILTER ( Control_Calidad_OPEX, Control_Calidad_OPEX[Semaforo] = "REVISAR" )
+				VAR TxtRev = CONCATENATEX ( Rev, Control_Calidad_OPEX[Codigo] & " " & Control_Calidad_OPEX[Chequeo], "; ", Control_Calidad_OPEX[Orden], ASC )
+				VAR DR = I1 - E1 - L6R
+				RETURN
+				    SELECTCOLUMNS (
+				        {
+				            ( "Mensajes clave", 1, 101, "Resultado operacional", "Presupuesto 2027: MM$ " & Res27 & " de margen. Cierre 2026: MM$ " & ResBase & " de margen. Variación: MM$ " & VarRes & ".", "Ingresos y egresos" ),
+				            ( "Mensajes clave", 1, 102, "Frente al Presupuesto 2026", "Presupuesto 2026: MM$ " & ResP26 & " de margen. Variación al Presupuesto 2027: MM$ " & VarP26 & ".", "Ingresos y egresos · Comparar con Ppto 2026" ),
+				            ( "Mensajes clave", 1, 103, "Ingresos", TitI & ". " & LecI & ".", "Ingresos y egresos" ),
+				            ( "Mensajes clave", 1, 104, "Egresos", TitE & ". " & LecE & ".", "Ingresos y egresos" ),
+				            ( "Mensajes clave", 1, 105, "Idea central", "Los egresos varían " & IF ( ROUND ( DE, 0 ) > 0, "+", IF ( ROUND ( DE, 0 ) < 0, "-", "" ) ) & SUBSTITUTE ( FORMAT ( ABS ( DE ), "#,0", "en-US" ), ",", "." ) & " MM$ y los ingresos " & IF ( ROUND ( DI, 0 ) > 0, "+", IF ( ROUND ( DI, 0 ) < 0, "-", "" ) ) & SUBSTITUTE ( FORMAT ( ABS ( DI ), "#,0", "en-US" ), ",", "." ) & " MM$." & IF ( Razon <> "—", " Por cada peso adicional de ingreso, el egreso aumenta " & Razon & " pesos." ), "Ingresos y egresos" ),
+				            ( "Mensajes clave", 1, 106, "Cuentas que explican el egreso", LecEC & ".", "Ingresos y egresos · Abrir egresos por Cuenta" ),
+				            ( "Mensajes clave", 1, 107, "Unidades que explican el egreso", LecEU & ".", "Ingresos y egresos · Abrir egresos por Unidad" ),
+				            ( "Mensajes clave", 1, 108, "Provisiones centrales 2027", "Beca Materiales: " & SUBSTITUTE ( FORMAT ( ABS ( Beca ), "#,0", "en-US" ), ",", "." ) & " MM$. Plan Estratégico: " & SUBSTITUTE ( FORMAT ( ABS ( Plan ), "#,0", "en-US" ), ",", "." ) & " MM$. Están incluidas en los egresos.", "Ingresos y egresos" ),
+				            ( "Recorrido", 2, 201, "1. Ingresos y egresos", "Partir con Cuenta en ingresos y Agrupación en egresos. Después, mostrar Variables y Arancel teórico para explicar los ingresos, y Cuenta en egresos.", "Primera página" ),
+				            ( "Recorrido", 2, 202, "2. Resultado consolidado", "Instituto Profesional, Liceo, Fundación y P&S se muestran por separado; no son un total único.", "Láminas 5 y 6" ),
+				            ( "Recorrido", 2, 203, "3. Resultado IP por unidad y cuenta", "Bajar desde la vicerrectoría o dirección hasta la unidad y la cuenta. Usar los filtros si preguntan por un área.", "Láminas 6 a 18" ),
+				            ( "Recorrido", 2, 204, "4. Margen por unidad y sede", "Mostrar el margen directo de cada sede y su resultado después de los costos distribuidos.", "Láminas 20 a 60" ),
+				            ( "Recorrido", 2, 205, "5. Variación por unidad", "Mostrar qué unidades explican la variación y comparar dos unidades entre sí.", "Página 5" ),
+				            ( "Recorrido", 2, 206, "6. Liceo, Fundación y P&S", "Detalle por cuenta y comentarios de la presentación de cada entidad.", "Liceo 3 a 7 · Fundación 12 · P&S 14" ),
+				            ( "Recorrido", 2, 207, "7. Detalle de partidas", "Para preguntas puntuales: clic derecho sobre una cifra, Obtener detalles, Detalle de partidas.", "Página 7" ),
+				            ( "Recorrido", 2, 208, "8. Conciliación y control", "Respaldo de la cuadratura. Revisar la sección Control de esta guía antes de mostrarla.", "Página 8" ),
+				            ( "Metodología", 3, 301, "Unidad de medida", "Millones de pesos (MM$), con el ajuste por IPC incluido. Los totales pueden diferir en 1 MM$ por redondeo.", "Todas" ),
+				            ( "Metodología", 3, 302, "Resultado y margen", "Resultado operacional = ingresos - egresos, incluidas las provisiones centrales. Margen = resultado / ingresos.", "Todas" ),
+				            ( "Metodología", 3, 303, "Ajuste por IPC", "Monto + IPC = monto × (1 + factor / 100). El BI usa la columna MONTO + IPC del libro del presupuesto.", "Conciliación y control · chequeo 25" ),
+				            ( "Metodología", 3, 304, "Escenarios", "Ejecución 2025, Presupuesto 2026, Estimación cierre 2026 (Cierre 2026) y Presupuesto 2027.", "Todas" ),
+				            ( "Metodología", 3, 305, "Signo de los egresos", "En las tablas van en negativo. En la página Ingresos y egresos van en positivo: aumento significa mayor gasto.", "Ingresos y egresos" ),
+				            ( "Metodología", 3, 306, "Provisiones centrales", "Beca Materiales y Plan Estratégico no vienen en el libro; se cargan a mano.", "Detalle de partidas" ),
+				            ( "Metodología", 3, 307, "Unidades y escuelas", "Una fila por lámina. La Vicerrectoría Académica no incluye las escuelas ni Educación Continua, que van aparte.", "Resultado IP por unidad y cuenta" ),
+				            ( "Metodología", 3, 308, "Resultado de sedes", "Directo: ingresos y costos propios de la sede. Distribuido: costos centrales asignados. Las láminas de sede excluyen el cargo de RFID de bibliotecas.", "Margen por unidad y sede" ),
+				            ( "Metodología", 3, 309, "Cascadas", "Amarillo aumento, gris disminución, negro total. El eje no parte de cero. Por unidad se muestran las 9 de mayor impacto y el resto se agrupa.", "Ingresos y egresos" ),
+				            ( "Metodología", 3, 310, "Variables y Arancel teórico", "Cifras fijas de la presentación «Ingresos 2026 a 2027»: no están en el libro y no cambian con los filtros.", "Ingresos y egresos" ),
+				            ( "Metodología", 3, 311, "Liceo, Fundación y P&S", "Cifras tomadas de su presentación, porque el libro no trae su base.", "Liceo, Fundación y P&S" ),
+				            ( "Preguntas", 4, 401, "¿Por qué cambia el resultado frente al cierre?", "Los ingresos varían " & IF ( ROUND ( DI, 0 ) > 0, "+", IF ( ROUND ( DI, 0 ) < 0, "-", "" ) ) & SUBSTITUTE ( FORMAT ( ABS ( DI ), "#,0", "en-US" ), ",", "." ) & " MM$ y los egresos " & IF ( ROUND ( DE, 0 ) > 0, "+", IF ( ROUND ( DE, 0 ) < 0, "-", "" ) ) & SUBSTITUTE ( FORMAT ( ABS ( DE ), "#,0", "en-US" ), ",", "." ) & " MM$. La diferencia es la variación del resultado: " & IF ( ROUND ( DI - DE, 0 ) > 0, "+", IF ( ROUND ( DI - DE, 0 ) < 0, "-", "" ) ) & SUBSTITUTE ( FORMAT ( ABS ( DI - DE ), "#,0", "en-US" ), ",", "." ) & " MM$.", "Ingresos y egresos" ),
+				            ( "Preguntas", 4, 402, "¿Por qué Arancel teórico muestra una caída?", "Compara el arancel teórico (aranceles más matrículas) con el ingreso presupuestado, no con el cierre. Frente al Cierre 2026, los ingresos varían " & IF ( ROUND ( DI, 0 ) > 0, "+", IF ( ROUND ( DI, 0 ) < 0, "-", "" ) ) & SUBSTITUTE ( FORMAT ( ABS ( DI ), "#,0", "en-US" ), ",", "." ) & " MM$.", "Ingresos y egresos · Arancel teórico" ),
+				            ( "Preguntas", 4, 403, "¿Por qué el Forecast difiere del Cierre 2026?", "El Forecast (" & SUBSTITUTE ( FORMAT ( ABS ( FC ), "#,0", "en-US" ), ",", "." ) & " MM$) considera aranceles e intereses, antes de incobrables, educación continua y otros servicios. El Cierre (" & SUBSTITUTE ( FORMAT ( ABS ( I0 ), "#,0", "en-US" ), ",", "." ) & " MM$) es el ingreso total.", "Ingresos y egresos · Variables" ),
+				            ( "Preguntas", 4, 404, "¿Por qué aranceles e ingresos 2027 no son iguales?", "A los aranceles (" & SUBSTITUTE ( FORMAT ( ABS ( AR ), "#,0", "en-US" ), ",", "." ) & " MM$) se suman incobrables (" & IF ( ROUND ( AI, 0 ) > 0, "+", IF ( ROUND ( AI, 0 ) < 0, "-", "" ) ) & SUBSTITUTE ( FORMAT ( ABS ( AI ), "#,0", "en-US" ), ",", "." ) & "), educación continua (" & IF ( ROUND ( AC, 0 ) > 0, "+", IF ( ROUND ( AC, 0 ) < 0, "-", "" ) ) & SUBSTITUTE ( FORMAT ( ABS ( AC ), "#,0", "en-US" ), ",", "." ) & ") y otros servicios (" & IF ( ROUND ( AO, 0 ) > 0, "+", IF ( ROUND ( AO, 0 ) < 0, "-", "" ) ) & SUBSTITUTE ( FORMAT ( ABS ( AO ), "#,0", "en-US" ), ",", "." ) & ") para llegar al ingreso total.", "Ingresos y egresos · Arancel teórico" ),
+				            ( "Preguntas", 4, 405, "¿Por qué no coincide con la lámina 6?", IF ( ABS ( DR ) <= 1, "Coincide: ambas muestran un resultado de " & SUBSTITUTE ( FORMAT ( ABS ( L6R ), "#,0", "en-US" ), ",", "." ) & " MM$.", "La lámina 6 de la «Primera discusión» muestra " & SUBSTITUTE ( FORMAT ( ABS ( L6R ), "#,0", "en-US" ), ",", "." ) & " MM$ y usó un libro anterior. Con el libro cargado, el resultado cambia en " & IF ( ROUND ( DR, 0 ) > 0, "+", IF ( ROUND ( DR, 0 ) < 0, "-", "" ) ) & SUBSTITUTE ( FORMAT ( ABS ( DR ), "#,0", "en-US" ), ",", "." ) & " MM$: ingresos " & IF ( ROUND ( I1 - L6I, 0 ) > 0, "+", IF ( ROUND ( I1 - L6I, 0 ) < 0, "-", "" ) ) & SUBSTITUTE ( FORMAT ( ABS ( I1 - L6I ), "#,0", "en-US" ), ",", "." ) & " y egresos " & IF ( ROUND ( E1 - L6E, 0 ) > 0, "+", IF ( ROUND ( E1 - L6E, 0 ) < 0, "-", "" ) ) & SUBSTITUTE ( FORMAT ( ABS ( E1 - L6E ), "#,0", "en-US" ), ",", "." ) & "." ), "Conciliación y control" ),
+				            ( "Preguntas", 4, 406, "¿Por qué VREG difiere de la lámina 21 en 2025 y 2026?", "La lámina no incluye los ingresos de VREG (3.576 MM$ en 2025 y 2.523 en Presupuesto 2026) ni, en 2026, el arriendo a la Fundación (1.483 MM$). El BI usa la base.", "Resultado IP por unidad y cuenta" ),
+				            ( "Preguntas", 4, 407, "¿Por qué el eje no parte de cero?", "Para que las variaciones se distingan. El alto de las barras negras no es proporcional: se debe leer el monto rotulado.", "Ingresos y egresos" ),
+				            ( "Control", 5, 501, "Libro cargado", [Libro Cargado] & ". Última actualización: " & [Última Actualización] & ".", "Conciliación y control" ),
+				            ( "Control", 5, 502, "Estado de los chequeos", IF ( ISEMPTY ( Rev ), "Sin chequeos por revisar.", COUNTROWS ( Rev ) & " por revisar: " & TxtRev & "." ), "Conciliación y control" ),
+				            ( "Control", 5, 503, "Conciliación con la lámina 6", IF ( ABS ( DR ) <= 1, "Cuadra con la lámina 6 cargada.", "Compara contra la «Primera discusión». Los chequeos 21 a 23 se cierran al cargar la lámina 6 de la presentación vigente." ), "Conciliación y control" ),
+				            ( "Control", 5, 504, "Rótulos por definir", "El filtro Área responsable muestra los rótulos internos del libro. Definir sus nombres formales antes de mostrar esa página.", "Detalle de partidas" ),
+				            ( "Control", 5, 505, "Causas por confirmar con Presupuesto", "El libro muestra los montos, no las causas. Confirmar la baja de Arriendos Fundación y el arriendo de 2026 que la lámina 21 no incluye.", "Ingresos y egresos" ),
+				            ( "Control", 5, 506, "Antes de presentar", "Actualizar, revisar la fecha, limpiar los filtros y dejar Comparar con en Cierre 2026.", "Todas" ),
+				            ( "Control", 5, 507, "Esta página", "Está oculta para los lectores, pero no es confidencial: quien tenga el archivo o permiso de edición puede verla.", "Guía de presentación" )
+				        },
+				        "Seccion", [Value1], "Orden_Seccion", [Value2], "Orden", [Value3], "Tema", [Value4], "Contenido", [Value5], "Pagina", [Value6]
+				    )
+

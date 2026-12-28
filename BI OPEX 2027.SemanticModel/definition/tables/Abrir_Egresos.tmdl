@@ -25,6 +25,5 @@ table Abrir_Egresos
 
 	partition Abrir_Egresos = calculated
 		mode: import
-		source =
-				DATATABLE ( "Vista", STRING, "Orden", INTEGER, { { "Agrupación", 1 }, { "Cuenta", 2 }, { "Unidad", 3 } } )
+		source = DATATABLE ( "Vista", STRING, "Orden", INTEGER, { { "Agrupación", 1 }, { "Cuenta", 2 }, { "Unidad", 3 } } )
 
